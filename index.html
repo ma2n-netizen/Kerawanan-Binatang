@@ -408,7 +408,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-rose-500 text-white">GRAFIK 1 • PARETO UTAMA</span>
-            <h3 class="text-base font-extrabold text-white">Pareto Gangguan Binatang per Penghantar (Stacked Tahun + Garis Kumulatif %)</h3>
+            <h3 class="text-base font-extrabold text-white">Pareto Gangguan Binatang per Penghantar (Stacked per Tahun + Nilai Total)</h3>
           </div>
           <p class="text-xs text-slate-400 mt-0.5">Diurutkan menurun berdasarkan total gangguan binatang tertinggi</p>
         </div>
@@ -968,6 +968,7 @@
           const r = gRows[i];
           if (!r || r.length < 13) continue;
           if (!String(r[12] || "").toUpperCase().includes("BINATANG")) continue;
+          if (String(r[3] || "").toUpperCase().includes("PRABUMULIH")) continue;
           const tgl = (r[2] || "").trim();
           const m = tgl.match(/^(\d{4})-(\d{2})-(\d{2})/);
           const detail = (r[14] || "").trim(), indikasi = (r[13] || "").trim();
@@ -1266,52 +1267,59 @@
       document.getElementById("kpi-ggn-hewan-val").textContent = topHewan ? topHewan[0] : "-";
       document.getElementById("kpi-ggn-hewan-sub").textContent = topHewan ? `${topHewan[1]} kejadian tercatat di detail` : "-";
 
-      // GRAFIK 1: PARETO PER PENGHANTAR (STACKED TAHUN + LINE KUMULATIF %)
+      // GRAFIK 1: PARETO PER PENGHANTAR (STACKED PER TAHUN + NILAI TOTAL, TANPA GARIS/PERSENTASE)
       const lim = document.getElementById("ggn-pareto-limit").value;
       let sortedPht = Object.entries(byPht).sort((a, b) => b[1] - a[1]);
       if (lim !== "ALL") sortedPht = sortedPht.slice(0, +lim);
       const phtLabels = sortedPht.map(x => x[0]);
       const years = [...new Set(rows.map(r => r.tahun).filter(Boolean))].sort();
-      const yrColors = ["#38bdf8", "#818cf8", "#f59e0b", "#10b981", "#f43f5e", "#0ea5e9", "#a855f7"];
-      const barDatasets = years.map((y, idx) => ({
-        type: "bar",
-        label: String(y),
-        data: phtLabels.map(p => rows.filter(r => r.pht === p && r.tahun === y).length),
-        backgroundColor: yrColors[idx % yrColors.length],
-        stack: "yr",
-        yAxisID: "y",
-        datalabels: { display: false }
-      }));
-      let cum = 0;
-      const totalAll = rows.length || 1;
-      const cumPct = sortedPht.map(x => { cum += x[1]; return +(cum / totalAll * 100).toFixed(1); });
+      const yrColors = ["#7f8fa6", "#38bdf8", "#34d399", "#f59e0b", "#a78bfa", "#f43f5e", "#0ea5e9"];
+      const petirYrMap = { 2021: "#7f8fa6", 2022: "#38bdf8", 2023: "#34d399", 2024: "#f59e0b", 2025: "#a78bfa", 2026: "#f43f5e" };
       const totalsArr = sortedPht.map(x => x[1]);
-      barDatasets.push({
-        type: "line",
-        label: "Kumulatif (%)",
-        data: cumPct,
-        borderColor: "#e11d48",
-        backgroundColor: "#e11d48",
-        borderWidth: 2.5,
-        tension: 0.25,
-        pointRadius: 4,
-        yAxisID: "y1",
-        datalabels: {
-          display: true, align: "top", offset: 4, color: "#e11d48",
-          font: { size: 10, weight: "bold" },
-          formatter: (v, ctx) => `${totalsArr[ctx.dataIndex]} (${v}%)`
-        }
+      const maxParetoVal = Math.max(...totalsArr, 5);
+      const barDatasets = years.map((y, idx) => {
+        const yData = phtLabels.map(p => rows.filter(r => r.pht === p && r.tahun === y).length);
+        const ySum = yData.reduce((a, b) => a + b, 0);
+        return {
+          type: "bar",
+          label: `${y} (${ySum})`,
+          data: yData,
+          backgroundColor: petirYrMap[y] || yrColors[idx % yrColors.length],
+          stack: "yr",
+          datalabels: { display: false }
+        };
       });
+      const stackTotalLabelPlugin = {
+        id: "stackTotalLabel",
+        afterDatasetsDraw(chart) {
+          const { ctx, scales: { x, y } } = chart;
+          const isPln = document.body.classList.contains("theme-pln");
+          ctx.save();
+          ctx.font = "bold 11px Inter, sans-serif";
+          ctx.fillStyle = isPln ? "#be123c" : "#fb7185";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          totalsArr.forEach((tot, i) => {
+            if (tot > 0) {
+              ctx.fillText(String(tot), x.getPixelForValue(i), y.getPixelForValue(tot) - 5);
+            }
+          });
+          ctx.restore();
+        }
+      };
       destroyChart("ggnPareto");
       CHARTS.ggnPareto = new Chart(document.getElementById("chart-ggn-pareto"), {
+        type: "bar",
         data: { labels: phtLabels, datasets: barDatasets },
+        plugins: [stackTotalLabelPlugin],
         options: {
           responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { position: "top" } },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 12, padding: 14, font: { size: 11, weight: "bold" } } }
+          },
           scales: {
             x: { stacked: true, ticks: { font: { size: 10 }, maxRotation: 35, minRotation: 20 } },
-            y: { stacked: true, beginAtZero: true, title: { display: true, text: "Jumlah Gangguan" } },
-            y1: { position: "right", min: 0, max: 105, grid: { drawOnChartArea: false }, title: { display: true, text: "Kumulatif (%)" } }
+            y: { stacked: true, beginAtZero: true, suggestedMax: Math.ceil(maxParetoVal * 1.15), title: { display: true, text: "Jumlah Gangguan" } }
           }
         }
       });
@@ -1934,8 +1942,8 @@
     // BOOT
     (function boot() {
       const d = window.ANTI_BINATANG_DATA || { ggn_binatang: [], trs_plm: [], generated_at: "-" };
-      GGN_DATA = d.ggn_binatang || [];
-      TRS_DATA = d.trs_plm || [];
+      GGN_DATA = (d.ggn_binatang || []).filter(r => !String(r.ultg || "").toUpperCase().includes("PRABUMULIH"));
+      TRS_DATA = (d.trs_plm || []).filter(r => !String(r.u || "").toUpperCase().includes("PRABUMULIH"));
       document.getElementById("sync-timestamp").textContent = "Snapshot " + (d.generated_at || "-");
       initAllFilters();
       switchMainView("ggn");
