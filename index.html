@@ -1210,6 +1210,11 @@
           if (!r || r.length < 13) continue;
           if (!String(r[12] || "").toUpperCase().includes("BINATANG")) continue;
           if (String(r[3] || "").toUpperCase().includes("PRABUMULIH")) continue;
+          const phtChk = (r[6] || "-").trim();
+          const tipeChk = (r[7] || "").trim().toUpperCase();
+          const twrChk = (r[9] || "").trim().toUpperCase();
+          const bayChk = (r[5] || "").trim().toUpperCase();
+          if (phtChk === "-" || tipeChk === "TRF" || /^TD(#|\b)/.test(twrChk) || /^TD(#|\b)/.test(bayChk)) continue;
           const tgl = (r[2] || "").trim();
           const m = tgl.match(/^(\d{4})-(\d{2})-(\d{2})/);
           const detail = (r[14] || "").trim(), indikasi = (r[13] || "").trim();
@@ -2694,7 +2699,13 @@
     // BOOT
     (function boot() {
       const d = window.ANTI_BINATANG_DATA || { ggn_binatang: [], trs_plm: [], generated_at: "-" };
-      GGN_DATA = (d.ggn_binatang || []).filter(r => !String(r.ultg || "").toUpperCase().includes("PRABUMULIH"));
+      GGN_DATA = (d.ggn_binatang || []).filter(r =>
+        !String(r.ultg || "").toUpperCase().includes("PRABUMULIH") &&
+        String(r.pht || "-").trim() !== "-" &&
+        String(r.tipe_aset || "").toUpperCase() !== "TRF" &&
+        !/^TD(#|\b)/.test(String(r.tower || "").trim().toUpperCase()) &&
+        !/^TD(#|\b)/.test(String(r.bay || "").trim().toUpperCase())
+      );
       TRS_DATA = (d.trs_plm || []).filter(r => !String(r.u || "").toUpperCase().includes("PRABUMULIH"));
       document.getElementById("sync-timestamp").textContent = "Snapshot " + (d.generated_at || "-");
       initAllFilters();
