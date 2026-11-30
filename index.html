@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Analisa &amp; Proteksi Anti Binatang Transmisi — UPT Palembang &amp; Babel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="data/anti_binatang_data.js?v=20261129_1"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f1f5f9;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(12px);
+    }
+    .main-nav-tab { transition: all 0.2s ease; }
+    .main-nav-tab.active-ggn {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff !important;
+      border-color: #fb7185 !important;
+      box-shadow: 0 4px 18px rgba(244, 63, 94, 0.35);
+    }
+    .main-nav-tab.active-prot {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff !important;
+      border-color: #34d399 !important;
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+    }
+    .main-nav-tab.active-rtl {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #0f172a !important;
+      border-color: #fbbf24 !important;
+      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
+    }
+    .month-chip { transition: all 0.15s ease; }
+    .month-chip.active {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff !important;
+      border-color: #fb7185 !important;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.45);
+      font-weight: 700;
+    }
+    .month-chip.empty-month { opacity: 0.45; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* TEMA PLN CERAH */
+    body.theme-pln {
+      background: linear-gradient(180deg, #e8f2fc 0%, #f4f8fc 40%, #eef4f9 100%);
+      color: #0f172a;
+    }
+    body.theme-pln header {
+      background: linear-gradient(90deg, #004785 0%, #005ca9 58%, #008ca8 100%) !important;
+      border-bottom: 3px solid #ffd100 !important;
+      box-shadow: 0 4px 20px rgba(0, 82, 155, 0.18);
+    }
+    body.theme-pln header p.text-slate-400 { color: #e0f2fe !important; }
+    body.theme-pln #tab-menu-popover,
+    body.theme-pln #floating-tab-popover {
+      background-color: #ffffff !important;
+      border-color: #93c5fd !important;
+      box-shadow: 0 18px 40px rgba(0, 82, 155, 0.22) !important;
+    }
+    body.theme-pln #tab-menu-popover .text-slate-400,
+    body.theme-pln #floating-tab-popover .text-slate-400 { color: #00529b !important; }
+    body.theme-pln #floating-tab-popover button { background-color: #f1f5f9; color: #1e293b; }
+    body.theme-pln .main-nav-tab:not(.active-ggn):not(.active-prot):not(.active-rtl) {
+      background-color: #f1f5f9 !important;
+      color: #1e293b !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-pln .main-nav-tab:not(.active-ggn):not(.active-prot):not(.active-rtl):hover {
+      background-color: #e0f2fe !important;
+      border-color: #0077b6 !important;
+      color: #00529b !important;
+    }
+    body.theme-pln .glass-card {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid rgba(0, 82, 155, 0.14) !important;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      backdrop-filter: none;
+    }
+    body.theme-pln select,
+    body.theme-pln input[type="text"],
+    body.theme-pln input[type="search"] {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.theme-pln select option { background-color: #ffffff; color: #0f172a; }
+    body.theme-pln main .text-white,
+    body.theme-pln main .text-slate-100,
+    body.theme-pln main .text-slate-200 { color: #0f172a !important; }
+    body.theme-pln main .text-slate-300 { color: #334155 !important; }
+    body.theme-pln main .text-slate-400,
+    body.theme-pln main .text-slate-500 { color: #475569 !important; }
+    body.theme-pln main .border-slate-800,
+    body.theme-pln main .border-slate-800\/80,
+    body.theme-pln main .border-slate-700,
+    body.theme-pln main .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0 !important; }
+    body.theme-pln main .bg-slate-900,
+    body.theme-pln main .bg-slate-900\/80,
+    body.theme-pln main .bg-slate-950\/50,
+    body.theme-pln main .bg-slate-800 { background-color: #f1f5f9 !important; }
+    body.theme-pln table thead,
+    body.theme-pln table thead tr { background-color: #e8f1fb !important; color: #00529b !important; }
+    body.theme-pln table tbody tr:hover { background-color: #f0f7ff !important; }
+    body.theme-pln .month-chip:not(.active) {
+      background-color: #f1f5f9 !important;
+      color: #334155 !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-pln main .text-amber-300,
+    body.theme-pln main .text-amber-400 { color: #b45309 !important; }
+    body.theme-pln main .text-emerald-300,
+    body.theme-pln main .text-emerald-400 { color: #047857 !important; }
+    body.theme-pln main .text-rose-300,
+    body.theme-pln main .text-rose-400 { color: #be123c !important; }
+    body.theme-pln main .text-cyan-300,
+    body.theme-pln main .text-cyan-400 { color: #0369a1 !important; }
+    body.theme-pln main .text-sky-300,
+    body.theme-pln main .text-sky-400 { color: #00529b !important; }
+    body.theme-pln main .text-orange-300,
+    body.theme-pln main .text-orange-400 { color: #c2410c !important; }
+    body.theme-pln main button.bg-emerald-600,
+    body.theme-pln main button.bg-sky-600,
+    body.theme-pln main button.bg-amber-600,
+    body.theme-pln main button.bg-rose-600 { color: #ffffff !important; }
+    body.theme-pln::-webkit-scrollbar-track { background: #e2e8f0; }
+    body.theme-pln::-webkit-scrollbar-thumb { background: #94a3b8; }
+
+    /* SEARCHABLE DROPDOWN */
+    .ss-section-active { position: relative !important; z-index: 45 !important; }
+    .ss-wrap { position: relative; width: 100%; }
+    .ss-trigger {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      border-radius: 0.75rem; border: 1px solid #334155; background-color: #0f172a; color: #f8fafc;
+      font-weight: 600; text-align: left; cursor: pointer; padding: 0.625rem 0.75rem; font-size: 0.875rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ss-trigger:hover { border-color: #64748b; }
+    .ss-trigger.ss-open { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25); }
+    .ss-panel {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 90; min-width: 240px;
+      border-radius: 0.75rem; background-color: #0f172a; border: 1px solid #334155;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); overflow: hidden;
+    }
+    .ss-search-wrap { padding: 0.5rem; border-bottom: 1px solid #1e293b; background-color: #0b1220; }
+    .ss-search-input {
+      width: 100%; padding: 0.45rem 0.65rem; border-radius: 0.5rem; border: 1px solid #334155;
+      background-color: #1e293b; color: #f8fafc; font-size: 0.75rem; outline: none;
+    }
+    .ss-list { max-height: 240px; overflow-y: auto; padding: 0.25rem; }
+    .ss-opt {
+      padding: 0.45rem 0.65rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 500;
+      color: #cbd5e1; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    }
+    .ss-opt:hover { background-color: rgba(56, 189, 248, 0.14); color: #ffffff; }
+    .ss-opt.ss-selected { background-color: rgba(245, 158, 11, 0.2); color: #fbbf24; font-weight: 700; }
+    .ss-empty { padding: 0.75rem; text-align: center; font-size: 0.75rem; color: #64748b; }
+    body.theme-pln .ss-trigger { background-color: #f8fafc !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+    body.theme-pln .ss-panel { background-color: #ffffff !important; border-color: #93c5fd !important; box-shadow: 0 14px 32px rgba(0, 82, 155, 0.16) !important; }
+    body.theme-pln .ss-search-wrap { background-color: #eff6ff !important; border-bottom-color: #dbeafe !important; }
+    body.theme-pln .ss-search-input { background-color: #ffffff !important; border-color: #bfdbfe !important; color: #0f172a !important; }
+    body.theme-pln .ss-opt { color: #334155 !important; }
+    body.theme-pln .ss-opt:hover { background-color: #e0f2fe !important; color: #00529b !important; }
+    body.theme-pln .ss-opt.ss-selected { background-color: #dbeafe !important; color: #00529b !important; }
+  </style>
+</head>
+<body class="theme-pln min-h-screen pb-14">
+
+  <!-- TOP NAVBAR (NON-STICKY, TEMA PLN) -->
+  <header class="relative z-40 bg-slate-900/95 border-b border-slate-800">
+    <div class="max-w-[1600px] mx-auto px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white text-2xl font-extrabold shadow-lg">
+          🛡️
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-lg lg:text-xl font-extrabold tracking-tight text-white">
+              DASHBOARD ANALISA &amp; PROTEKSI ANTI BINATANG TRANSMISI
+            </h1>
+            <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-400/25 text-amber-200 border border-amber-300/40">
+              3 MODUL TERINTEGRASI
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            PT PLN (Persero) UPT Palembang &amp; Babel • Google Sheets Live <span id="sync-timestamp" class="text-emerald-300 font-semibold">Memuat...</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- DROPDOWN MENU TAB 1-3 -->
+        <div class="relative" id="tab-menu-container">
+          <button id="btn-tab-menu-toggle" type="button"
+                  class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg flex items-center gap-2 transition">
+            <span>☰</span>
+            <span id="active-tab-menu-label">1. Pareto Gangguan Binatang</span>
+            <span class="text-[10px] opacity-80">▼</span>
+          </button>
+
+          <div id="tab-menu-popover"
+               class="hidden absolute right-0 sm:left-0 sm:right-auto mt-2 w-80 p-2 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl z-50 space-y-1.5">
+            <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pilih Modul Dashboard</div>
+            <button id="main-tab-ggn" onclick="switchMainView('ggn')"
+                    class="main-nav-tab active-ggn w-full px-3.5 py-2.5 rounded-xl text-xs font-extrabold border border-slate-700 flex items-center justify-between gap-2 text-left">
+              <span class="flex items-center gap-2"><span>🐍</span><span>1. Pareto Gangguan Binatang</span></span>
+              <span id="badge-nav-ggn" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-950/30 font-bold">0</span>
+            </button>
+            <button id="main-tab-prot" onclick="switchMainView('prot')"
+                    class="main-nav-tab w-full px-3.5 py-2.5 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 flex items-center justify-between gap-2 text-left">
+              <span class="flex items-center gap-2"><span>🛡️</span><span>2. Proteksi Anti Binatang</span></span>
+              <span id="badge-nav-prot" class="px-2 py-0.5 text-[11px] rounded-full bg-emerald-500/20 text-emerald-300 font-bold">0</span>
+            </button>
+            <button id="main-tab-rtl" onclick="switchMainView('rtl')"
+                    class="main-nav-tab w-full px-3.5 py-2.5 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 flex items-center justify-between gap-2 text-left">
+              <span class="flex items-center gap-2"><span>📋</span><span>3. Kerawanan Hewan &amp; RTL</span></span>
+              <span id="badge-nav-rtl" class="px-2 py-0.5 text-[11px] rounded-full bg-amber-500/20 text-amber-300 font-bold">0</span>
+            </button>
+          </div>
+        </div>
+
+        <a id="sheet-link" href="https://docs.google.com/spreadsheets/d/17NH2Hb7w2rDdFLSghJygSnGt255S5VWYdLmbvr1Y1RA/edit?gid=1184511298#gid=1184511298"
+           target="_blank" rel="noopener"
+           class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/25 flex items-center gap-1.5 transition">
+          <span>📄</span><span id="sheet-link-label">Sheet Gangguan</span>
+        </a>
+        <button id="btn-export-csv"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow-lg transition">
+          <span>📥</span><span>Export CSV</span>
+        </button>
+        <button id="btn-sync"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 flex items-center gap-1.5 shadow-lg transition">
+          <span id="sync-icon">🔄</span><span id="sync-text">Sinkronisasi Live</span>
+        </button>
+        <button id="btn-theme-toggle" title="Ganti Tema Cerah PLN / Gelap"
+                class="px-3 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 flex items-center gap-1.5 transition">
+          <span id="theme-icon">🌙</span><span id="theme-label">Mode Gelap</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- QUICK TAB BAR (VISIBLE BELOW HEADER) -->
+  <div class="max-w-[1600px] mx-auto px-4 lg:px-6 pt-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <button id="pill-tab-ggn" onclick="switchMainView('ggn')"
+              class="main-nav-tab active-ggn px-4 py-2.5 rounded-xl text-xs font-extrabold border flex items-center justify-between transition">
+        <span>🐍 1. Pareto Gangguan Binatang</span>
+        <span id="pill-badge-ggn" class="px-2 py-0.5 rounded-full bg-black/20 text-[11px]">0</span>
+      </button>
+      <button id="pill-tab-prot" onclick="switchMainView('prot')"
+              class="main-nav-tab px-4 py-2.5 rounded-xl text-xs font-extrabold border flex items-center justify-between transition">
+        <span>🛡️ 2. Proteksi Anti Binatang Terpasang</span>
+        <span id="pill-badge-prot" class="px-2 py-0.5 rounded-full bg-black/15 text-[11px]">0</span>
+      </button>
+      <button id="pill-tab-rtl" onclick="switchMainView('rtl')"
+              class="main-nav-tab px-4 py-2.5 rounded-xl text-xs font-extrabold border flex items-center justify-between transition">
+        <span>📋 3. Kerawanan Hewan &amp; Rencana Proteksi (RTL)</span>
+        <span id="pill-badge-rtl" class="px-2 py-0.5 rounded-full bg-black/15 text-[11px]">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- FLOATING QUICK TAB BUTTON (ON SCROLL) -->
+  <div id="floating-tab-wrap" class="hidden fixed bottom-5 right-5 z-50">
+    <div id="floating-tab-popover"
+         class="hidden mb-2 w-72 p-2 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl space-y-1.5">
+      <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pindah Modul Cepat</div>
+      <button onclick="switchMainView('ggn')" class="w-full px-3 py-2 rounded-xl text-xs font-bold text-left hover:bg-rose-500 hover:text-white transition">🐍 1. Pareto Gangguan Binatang</button>
+      <button onclick="switchMainView('prot')" class="w-full px-3 py-2 rounded-xl text-xs font-bold text-left hover:bg-emerald-500 hover:text-white transition">🛡️ 2. Proteksi Anti Binatang</button>
+      <button onclick="switchMainView('rtl')" class="w-full px-3 py-2 rounded-xl text-xs font-bold text-left hover:bg-amber-500 hover:text-slate-950 transition">📋 3. Kerawanan Hewan &amp; RTL</button>
+    </div>
+    <button id="btn-floating-tab-toggle" type="button"
+            class="ml-auto px-4 py-2.5 rounded-full text-xs font-extrabold bg-[#00529b] hover:bg-[#0066b2] text-white border-2 border-[#ffd100] shadow-xl flex items-center gap-2 transition">
+      <span>☰</span><span>Menu Tab</span>
+    </button>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- TAB 1: PARETO GANGGUAN BINATANG (LIST GGN DAMPAK)                         -->
+  <!-- ========================================================================= -->
+  <main id="view-ggn" class="max-w-[1600px] mx-auto px-4 lg:px-6 pt-4 space-y-5">
+
+    <!-- FILTER TAB 1 -->
+    <section class="glass-card rounded-2xl p-4 lg:p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-rose-400 text-base">🎛️</span>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Filter Pareto Gangguan Binatang (2021–2026)</h2>
+          <span id="ggn-filter-badge" class="ml-2 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+            Semua Tahun • Semua ULTG
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-ggn-wa" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            📲 Copy Resume WA
+          </button>
+          <button id="btn-ggn-reset" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Reset Filter
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-rose-400 mb-1">📅 Tahun</label>
+          <select id="ggn-year" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold">
+            <option value="ALL">Semua Tahun</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-rose-400 mb-1">🗓️ Bulan</label>
+          <select id="ggn-month" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold">
+            <option value="ALL">Semua Bulan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">🏢 ULTG</label>
+          <select id="ggn-ultg" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua ULTG</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">⚡ Penghantar</label>
+          <select id="ggn-pht" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua Penghantar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">⚠️ Status</label>
+          <select id="ggn-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua Status</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">🐍 Jenis Hewan</label>
+          <select id="ggn-hewan" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua Hewan</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-3.5 pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-semibold text-slate-400 mr-1">Klik Cepat Bulan:</span>
+        <div id="ggn-month-pills" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- KPI TAB 1 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-rose-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Gangguan Binatang</span>
+          <span class="text-lg">🐍</span>
+        </div>
+        <div id="kpi-ggn-total" class="text-2xl lg:text-3xl font-extrabold text-rose-400 mt-1.5">0</div>
+        <div id="kpi-ggn-sub" class="text-[11px] text-slate-400 mt-1">0 Kejadian Fisik • 0 Baris Dampak</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-amber-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Penghantar Tertinggi</span>
+          <span class="text-lg">🔥</span>
+        </div>
+        <div id="kpi-ggn-top-pht-val" class="text-xl lg:text-2xl font-extrabold text-amber-400 mt-1.5">0 Kali</div>
+        <div id="kpi-ggn-top-pht-name" class="text-[11px] text-slate-300 font-medium truncate mt-1">-</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-orange-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">ULTG Tertinggi</span>
+          <span class="text-lg">🏢</span>
+        </div>
+        <div id="kpi-ggn-top-ultg-val" class="text-xl lg:text-2xl font-extrabold text-orange-400 mt-1.5">0 Kali</div>
+        <div id="kpi-ggn-top-ultg-name" class="text-[11px] text-slate-300 font-medium truncate mt-1">-</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-sky-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Status Reclose / Trip</span>
+          <span class="text-lg">⚡</span>
+        </div>
+        <div id="kpi-ggn-status-val" class="text-xl lg:text-2xl font-extrabold text-sky-400 mt-1.5">0% Reclose</div>
+        <div id="kpi-ggn-status-sub" class="text-[11px] text-slate-400 mt-1">Reclose: 0 • Trip: 0</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Hewan Dominan</span>
+          <span class="text-lg">🐒</span>
+        </div>
+        <div id="kpi-ggn-hewan-val" class="text-xl lg:text-2xl font-extrabold text-emerald-400 mt-1.5">-</div>
+        <div id="kpi-ggn-hewan-sub" class="text-[11px] text-slate-400 mt-1">Berdasarkan narasi detail</div>
+      </div>
+    </section>
+
+    <!-- GRAFIK 1: PARETO PENGHANTAR -->
+    <section class="glass-card rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-rose-500 text-white">GRAFIK 1 • PARETO UTAMA</span>
+            <h3 class="text-base font-extrabold text-white">Pareto Gangguan Binatang per Penghantar (Stacked Tahun + Garis Kumulatif %)</h3>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Diurutkan menurun berdasarkan total gangguan binatang tertinggi</p>
+        </div>
+        <select id="ggn-pareto-limit" class="px-3 py-1.5 rounded-lg text-xs font-bold border">
+          <option value="10" selected>Top 10 Penghantar</option>
+          <option value="20">Top 20 Penghantar</option>
+          <option value="ALL">Semua Penghantar</option>
+        </select>
+      </div>
+      <div class="h-[360px]"><canvas id="chart-ggn-pareto"></canvas></div>
+    </section>
+
+    <!-- GRAFIK 2 (BULANAN GAYA PETIR FULL-WIDTH) -->
+    <section class="glass-card rounded-2xl p-5 shadow-xl">
+      <div class="pb-3 mb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-sky-500 text-white">GRAFIK 2 • POLA BULANAN</span>
+          <h3 class="text-base font-extrabold text-white">Distribusi Gangguan Binatang per Bulan (Grouped per Tahun + Garis Total Gabungan)</h3>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">Perbandingan langsung antar tahun pada setiap bulan beserta kurva Total Gabungan</p>
+      </div>
+      <div class="h-[340px]"><canvas id="chart-ggn-monthly"></canvas></div>
+    </section>
+
+    <!-- GRAFIK 3 & 4 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="pb-3 mb-4 border-b border-slate-800">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-amber-500 text-slate-950">GRAFIK 3</span>
+          <h3 class="text-sm font-extrabold text-white mt-1">Tren Tahunan &amp; Sebaran Gangguan Binatang per ULTG</h3>
+        </div>
+        <div class="h-[300px]"><canvas id="chart-ggn-year-ultg"></canvas></div>
+      </div>
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="pb-3 mb-4 border-b border-slate-800">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-emerald-500 text-white">GRAFIK 4</span>
+          <h3 class="text-sm font-extrabold text-white mt-1">Proporsi Jenis Hewan Penyebab</h3>
+        </div>
+        <div class="h-[300px]"><canvas id="chart-ggn-hewan"></canvas></div>
+      </div>
+    </section>
+
+    <!-- GRAFIK 5 & 6 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="pb-3 mb-4 border-b border-slate-800">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-rose-500 text-white">GRAFIK 5</span>
+          <h3 class="text-sm font-extrabold text-white mt-1">Status Reclose vs Trip (Top 10 Penghantar)</h3>
+        </div>
+        <div class="h-[290px]"><canvas id="chart-ggn-status"></canvas></div>
+      </div>
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="pb-3 mb-4 border-b border-slate-800">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-indigo-500 text-white">GRAFIK 6</span>
+          <h3 class="text-sm font-extrabold text-white mt-1">Sebaran Line 1 / Line 2 / 2-Line (Top 10)</h3>
+        </div>
+        <div class="h-[290px]"><canvas id="chart-ggn-line"></canvas></div>
+      </div>
+    </section>
+
+    <!-- TABEL DETAIL TAB 1 -->
+    <section class="glass-card rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-800">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">📑 Rincian Kejadian Gangguan Binatang</h3>
+          <p id="ggn-table-info" class="text-xs text-slate-400">Menampilkan 0 baris</p>
+        </div>
+        <input id="ggn-search" type="search" placeholder="Cari ID, Penghantar, Tower, atau Detail..."
+               class="w-full sm:w-72 px-3 py-2 rounded-xl text-xs border" />
+      </div>
+      <div class="overflow-x-auto max-h-[440px] overflow-y-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 z-10">
+            <tr>
+              <th class="px-3 py-2.5 font-bold">ID Gangguan</th>
+              <th class="px-3 py-2.5 font-bold">Tanggal</th>
+              <th class="px-3 py-2.5 font-bold">ULTG</th>
+              <th class="px-3 py-2.5 font-bold">Penghantar</th>
+              <th class="px-3 py-2.5 font-bold">Tower / Aset</th>
+              <th class="px-3 py-2.5 font-bold">Line</th>
+              <th class="px-3 py-2.5 font-bold">Status</th>
+              <th class="px-3 py-2.5 font-bold">Hewan</th>
+              <th class="px-3 py-2.5 font-bold">Detail Temuan</th>
+            </tr>
+          </thead>
+          <tbody id="ggn-table-body" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- TAB 2: PROTEKSI ANTI BINATANG TERPASANG (TRS_PLM)                         -->
+  <!-- ========================================================================= -->
+  <main id="view-prot" class="hidden max-w-[1600px] mx-auto px-4 lg:px-6 pt-4 space-y-5">
+
+    <!-- FILTER TAB 2 -->
+    <section class="glass-card rounded-2xl p-4 lg:p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-emerald-400 text-base">🛡️</span>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Filter Proteksi Anti Binatang Terpasang (6 ULTG • 11 Jenis Alat)</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-prot-wa" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            📲 Copy Resume WA
+          </button>
+          <button id="btn-prot-reset" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Reset Filter
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">🏢 ULTG</label>
+          <select id="prot-ultg" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold">
+            <option value="ALL">Semua ULTG</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">⚡ Penghantar</label>
+          <select id="prot-pht" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua Penghantar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">🛡️ Jenis Proteksi</label>
+          <select id="prot-jenis" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua Jenis Proteksi</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">📌 Status Pemasangan</label>
+          <select id="prot-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua Tower</option>
+            <option value="TERPASANG">Sudah Terpasang</option>
+            <option value="BELUM">Belum Terpasang</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">🔍 Cari Tower</label>
+          <input id="prot-search" type="search" placeholder="Ketik nomor tower..."
+                 class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI TAB 2 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-sky-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Tower Terpantau</span>
+          <span class="text-lg">🗼</span>
+        </div>
+        <div id="kpi-prot-total" class="text-2xl lg:text-3xl font-extrabold text-sky-400 mt-1.5">0</div>
+        <div id="kpi-prot-seg-sub" class="text-[11px] text-slate-400 mt-1">0 Penghantar • 0 ULTG</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Tower Terpasang</span>
+          <span class="text-lg">✅</span>
+        </div>
+        <div id="kpi-prot-installed" class="text-2xl lg:text-3xl font-extrabold text-emerald-400 mt-1.5">0</div>
+        <div id="kpi-prot-pct" class="text-[11px] text-slate-400 mt-1">0% dari total tower</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-amber-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Unit Proteksi</span>
+          <span class="text-lg">🛡️</span>
+        </div>
+        <div id="kpi-prot-units" class="text-2xl lg:text-3xl font-extrabold text-amber-400 mt-1.5">0</div>
+        <div class="text-[11px] text-slate-400 mt-1">Termasuk multi-proteksi per tower</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-cyan-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Jenis Terbanyak</span>
+          <span class="text-lg">🏆</span>
+        </div>
+        <div id="kpi-prot-top-type" class="text-xl lg:text-2xl font-extrabold text-cyan-400 mt-1.5">-</div>
+        <div id="kpi-prot-top-type-sub" class="text-[11px] text-slate-400 mt-1">0 tower terpasang</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-rose-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Belum Terpasang</span>
+          <span class="text-lg">⏳</span>
+        </div>
+        <div id="kpi-prot-uninstalled" class="text-2xl lg:text-3xl font-extrabold text-rose-400 mt-1.5">0</div>
+        <div id="kpi-prot-uninstalled-pct" class="text-[11px] text-slate-400 mt-1">0% tower belum terpasang</div>
+      </div>
+    </section>
+
+    <!-- GRAFIK TAB 2 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="pb-3 mb-4 border-b border-slate-800">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-emerald-500 text-white">GRAFIK 1</span>
+          <h3 class="text-sm font-extrabold text-white mt-1">Cakupan Proteksi Anti Binatang per ULTG (Terpasang vs Belum)</h3>
+        </div>
+        <div class="h-[320px]"><canvas id="chart-prot-ultg"></canvas></div>
+      </div>
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="pb-3 mb-4 border-b border-slate-800">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-sky-500 text-white">GRAFIK 2</span>
+          <h3 class="text-sm font-extrabold text-white mt-1">Rekap 11 Jenis Anti Binatang Terpasang (Urut Terbanyak)</h3>
+        </div>
+        <div class="h-[320px]"><canvas id="chart-prot-types"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+          <div>
+            <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-amber-500 text-slate-950">GRAFIK 3</span>
+            <h3 class="text-sm font-extrabold text-white mt-1">Top Penghantar dengan Proteksi Terbanyak</h3>
+          </div>
+          <select id="prot-pht-limit" class="px-2.5 py-1 rounded-lg text-xs font-bold border">
+            <option value="12" selected>Top 12</option>
+            <option value="25">Top 25</option>
+            <option value="ALL">Semua</option>
+          </select>
+        </div>
+        <div class="h-[320px]"><canvas id="chart-prot-pht"></canvas></div>
+      </div>
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="pb-3 mb-4 border-b border-slate-800">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-indigo-500 text-white">GRAFIK 4</span>
+          <h3 class="text-sm font-extrabold text-white mt-1">Komposisi Jenis Proteksi per ULTG</h3>
+        </div>
+        <div class="h-[320px]"><canvas id="chart-prot-matrix"></canvas></div>
+      </div>
+    </section>
+
+    <!-- TABEL TAB 2 -->
+    <section class="glass-card rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">📑 Rincian Proteksi Anti Binatang per Tower</h3>
+          <p id="prot-table-info" class="text-xs text-slate-400">Menampilkan 0 tower</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto max-h-[440px] overflow-y-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 z-10">
+            <tr>
+              <th class="px-3 py-2.5 font-bold">No</th>
+              <th class="px-3 py-2.5 font-bold">ULTG</th>
+              <th class="px-3 py-2.5 font-bold">Penghantar (SUTT/SUTET)</th>
+              <th class="px-3 py-2.5 font-bold">Tower</th>
+              <th class="px-3 py-2.5 font-bold">Status</th>
+              <th class="px-3 py-2.5 font-bold">Proteksi Terpasang</th>
+              <th class="px-3 py-2.5 font-bold">Tanggal Pemasangan</th>
+            </tr>
+          </thead>
+          <tbody id="prot-table-body" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- TAB 3: KERAWANAN HEWAN & RENCANA PROTEKSI ANTI BINATANG (RTL)             -->
+  <!-- ========================================================================= -->
+  <main id="view-rtl" class="hidden max-w-[1600px] mx-auto px-4 lg:px-6 pt-4 space-y-5">
+
+    <!-- FILTER TAB 3 -->
+    <section class="glass-card rounded-2xl p-4 lg:p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-400 text-base">📋</span>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Filter Kerawanan Hewan &amp; Rencana Proteksi (RTL)</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-rtl-wa" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            📲 Copy Resume WA
+          </button>
+          <button id="btn-rtl-reset" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Reset Filter
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">🏢 ULTG</label>
+          <select id="rtl-ultg" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold">
+            <option value="ALL">Semua ULTG</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">⚡ Penghantar</label>
+          <select id="rtl-pht" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua Penghantar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">🐍 Jenis Hewan</label>
+          <select id="rtl-hewan" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua Kerawanan</option>
+            <option value="ULAR">ULAR</option>
+            <option value="KERA">KERA</option>
+            <option value="BURUNG">BURUNG</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">🎯 Status Prioritas</label>
+          <select id="rtl-eval" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua Tower</option>
+            <option value="RAWAN_BELUM">Rawan — Belum Terpasang</option>
+            <option value="RAWAN_SUDAH">Rawan — Sudah Terpasang</option>
+            <option value="ADA_RTL">Masuk Rencana RTL</option>
+            <option value="NON_RAWAN">Non Rawan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">📋 Jenis RTL</label>
+          <select id="rtl-jenis" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua Jenis RTL</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">🔍 Cari Tower</label>
+          <input id="rtl-search" type="search" placeholder="Cari nomor tower..."
+                 class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI TAB 3 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-amber-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Tower Rawan</span>
+          <span class="text-lg">⚠️</span>
+        </div>
+        <div id="kpi-rtl-rawan" class="text-2xl lg:text-3xl font-extrabold text-amber-400 mt-1.5">0</div>
+        <div id="kpi-rtl-rawan-sub" class="text-[11px] text-slate-400 mt-1">0% dari total tower terfilter</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Rawan Sudah Terproteksi</span>
+          <span class="text-lg">🛡️</span>
+        </div>
+        <div id="kpi-rtl-covered" class="text-2xl lg:text-3xl font-extrabold text-emerald-400 mt-1.5">0</div>
+        <div id="kpi-rtl-covered-pct" class="text-[11px] text-slate-400 mt-1">0% dari tower rawan</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-rose-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Gap Rawan Belum Pasang</span>
+          <span class="text-lg">🚨</span>
+        </div>
+        <div id="kpi-rtl-gap" class="text-2xl lg:text-3xl font-extrabold text-rose-400 mt-1.5">0</div>
+        <div id="kpi-rtl-gap-pct" class="text-[11px] text-slate-400 mt-1">Prioritas pemasangan segera</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-sky-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Tower Masuk RTL</span>
+          <span class="text-lg">📋</span>
+        </div>
+        <div id="kpi-rtl-towers" class="text-2xl lg:text-3xl font-extrabold text-sky-400 mt-1.5">0</div>
+        <div id="kpi-rtl-items-sub" class="text-[11px] text-slate-400 mt-1">0 total item pekerjaan RTL</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-orange-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">RTL Volume Terbesar</span>
+          <span class="text-lg">🔧</span>
+        </div>
+        <div id="kpi-rtl-top-item" class="text-xl lg:text-2xl font-extrabold text-orange-400 mt-1.5">-</div>
+        <div id="kpi-rtl-top-item-sub" class="text-[11px] text-slate-400 mt-1">0 tower direncanakan</div>
+      </div>
+    </section>
+
+    <!-- GRAFIK TAB 3 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="pb-3 mb-4 border-b border-slate-800">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-rose-500 text-white">GRAFIK 1</span>
+          <h3 class="text-sm font-extrabold text-white mt-1">Evaluasi Proteksi Titik Rawan per ULTG (Terproteksi vs Gap Belum Pasang)</h3>
+        </div>
+        <div class="h-[320px]"><canvas id="chart-rtl-eval"></canvas></div>
+      </div>
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="pb-3 mb-4 border-b border-slate-800">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-amber-500 text-slate-950">GRAFIK 2</span>
+          <h3 class="text-sm font-extrabold text-white mt-1">Sebaran Jenis Kerawanan Hewan per ULTG</h3>
+        </div>
+        <div class="h-[320px]"><canvas id="chart-rtl-animals"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+          <div>
+            <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-orange-500 text-white">GRAFIK 3</span>
+            <h3 class="text-sm font-extrabold text-white mt-1">Top Penghantar Rawan Binatang (Terproteksi vs Gap)</h3>
+          </div>
+          <select id="rtl-pht-limit" class="px-2.5 py-1 rounded-lg text-xs font-bold border">
+            <option value="12" selected>Top 12</option>
+            <option value="25">Top 25</option>
+            <option value="ALL">Semua</option>
+          </select>
+        </div>
+        <div class="h-[320px]"><canvas id="chart-rtl-pht"></canvas></div>
+      </div>
+      <div class="glass-card rounded-2xl p-5 shadow-xl">
+        <div class="pb-3 mb-4 border-b border-slate-800">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-sky-500 text-white">GRAFIK 4</span>
+          <h3 class="text-sm font-extrabold text-white mt-1">Volume Rencana Tindak Lanjut (RTL) per Jenis Pekerjaan</h3>
+        </div>
+        <div class="h-[320px]"><canvas id="chart-rtl-plan"></canvas></div>
+      </div>
+    </section>
+
+    <!-- TABEL TAB 3 -->
+    <section class="glass-card rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">📑 Daftar Prioritas Kerawanan Hewan &amp; Rencana Proteksi (RTL)</h3>
+          <p id="rtl-table-info" class="text-xs text-slate-400">Menampilkan 0 tower (diurutkan prioritas Rawan Belum Terpasang di atas)</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto max-h-[460px] overflow-y-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 z-10">
+            <tr>
+              <th class="px-3 py-2.5 font-bold">No</th>
+              <th class="px-3 py-2.5 font-bold">ULTG</th>
+              <th class="px-3 py-2.5 font-bold">Penghantar</th>
+              <th class="px-3 py-2.5 font-bold">Tower</th>
+              <th class="px-3 py-2.5 font-bold">Kerawanan Hewan</th>
+              <th class="px-3 py-2.5 font-bold">Status Proteksi</th>
+              <th class="px-3 py-2.5 font-bold">Terpasang Saat Ini</th>
+              <th class="px-3 py-2.5 font-bold">Rencana Tindak Lanjut (RTL)</th>
+            </tr>
+          </thead>
+          <tbody id="rtl-table-body" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-2xl border border-emerald-400/50"></div>
+
+  <script>
+    Chart.register(ChartDataLabels);
+
+    const GGN_CSV_URL = "https://docs.google.com/spreadsheets/d/17NH2Hb7w2rDdFLSghJygSnGt255S5VWYdLmbvr1Y1RA/export?format=csv&gid=1184511298";
+    const TRS_CSV_URL = "https://docs.google.com/spreadsheets/d/1t2HNEmDojjneNbVspfqqjH3TqGk-Xqdq4imiZTBoGGY/export?format=csv&gid=604291808";
+    const GGN_SHEET_URL = "https://docs.google.com/spreadsheets/d/17NH2Hb7w2rDdFLSghJygSnGt255S5VWYdLmbvr1Y1RA/edit?gid=1184511298#gid=1184511298";
+    const TRS_SHEET_URL = "https://docs.google.com/spreadsheets/d/1t2HNEmDojjneNbVspfqqjH3TqGk-Xqdq4imiZTBoGGY/edit?gid=604291808#gid=604291808";
+
+    const BULAN_NAMES = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const PROT_LIST = ["TOP SKOR", "JARING", "BOLUVES", "PANTOM / PANTOLA", "ASB", "KAWAT SILET", "PELAKOR", "TOGAR ABES", "DURIAN", "IRONMAN", "PEMVES"];
+    const RTL_LIST = ["JARING", "PANTOM / PANTOLA", "PEMBERSIHAN TAPAK TOWER", "TOP SKOR", "BOLUVES", "KAWAT SILET", "TOGAR ABES", "PEMVES", "PELAKOR", "IRON MAN", "ASB"];
+
+    let ACTIVE_VIEW = "ggn";
+    let GGN_DATA = [];
+    let TRS_DATA = [];
+    let FILTERED_GGN = [];
+    let FILTERED_PROT = [];
+    let FILTERED_RTL = [];
+    const CHARTS = {};
+    const SS_INSTANCES = {};
+
+    // PLN THEME CHART SYNC PLUGIN
+    const plnThemeChartSync = {
+      id: "plnThemeChartSync",
+      beforeUpdate(chart) {
+        const isPln = document.body.classList.contains("theme-pln");
+        const tickColor = isPln ? "#334155" : "#cbd5e1";
+        const gridColor = isPln ? "rgba(15, 23, 42, 0.08)" : "rgba(148, 163, 184, 0.12)";
+        const legendColor = isPln ? "#0f172a" : "#e2e8f0";
+        if (chart.options.plugins?.legend?.labels) {
+          chart.options.plugins.legend.labels.color = legendColor;
+        }
+        if (chart.options.scales) {
+          Object.values(chart.options.scales).forEach((sc) => {
+            if (sc.ticks) sc.ticks.color = tickColor;
+            if (sc.grid) sc.grid.color = gridColor;
+            if (sc.title) sc.title.color = tickColor;
+          });
+        }
+      }
+    };
+    Chart.register(plnThemeChartSync);
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function destroyChart(key) {
+      if (CHARTS[key]) { CHARTS[key].destroy(); delete CHARTS[key]; }
+    }
+
+    // CSV PARSER (RFC 4180)
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], val = "", inQ = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQ) {
+          if (ch === '"' && next === '"') { val += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else val += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ",") { row.push(val); val = ""; }
+          else if (ch === "\n") { row.push(val); rows.push(row); row = []; val = ""; }
+          else if (ch !== "\r") val += ch;
+        }
+      }
+      if (val.length || row.length) { row.push(val); rows.push(row); }
+      return rows;
+    }
+
+    function detectAnimal(detail, indikasi) {
+      const txt = `${detail || ""} ${indikasi || ""}`.toUpperCase();
+      if (/ULAR|PHYTON|PITON|KOBRA|COBRA/.test(txt)) return "Ular";
+      if (/MONYET|KERA|LUTUNG|BERUK|PRIMATA/.test(txt)) return "Kera / Monyet";
+      if (/BURUNG|SARANG|ELANG|BANGAU|GAGAK|HANTU/.test(txt)) return "Burung";
+      if (/MUSANG|LUWAK|BIAWAK/.test(txt)) return "Musang / Biawak";
+      if (/TUPAI|BAJING|KELELAWAR|KALONG/.test(txt)) return "Tupai / Kelelawar";
+      if (/KUCING|ANJING|TIKUS|KECOA|CICAK|TOKEK/.test(txt)) return "Hewan Lainnya";
+      return "Tidak Spesifik";
+    }
+
+    async function fetchLiveFromGoogleSheetsDirect() {
+      const btn = document.getElementById("btn-sync");
+      const txt = document.getElementById("sync-text");
+      btn.disabled = true;
+      txt.textContent = "Menyinkronkan...";
+      try {
+        const [r1, r2] = await Promise.all([
+          fetch(GGN_CSV_URL + "&_=" + Date.now()),
+          fetch(TRS_CSV_URL + "&_=" + Date.now())
+        ]);
+        if (!r1.ok || !r2.ok) throw new Error("Gagal menarik CSV live dari Google Sheets");
+        const [t1, t2] = await Promise.all([r1.text(), r2.text()]);
+        if (t1.trim().startsWith("<") || t2.trim().startsWith("<")) {
+          throw new Error("Akses CSV memerlukan izin Viewer publik pada Google Sheet");
+        }
+        // Parse GGN
+        const gRows = parseCSV(t1);
+        const gOut = [];
+        for (let i = 1; i < gRows.length; i++) {
+          const r = gRows[i];
+          if (!r || r.length < 13) continue;
+          if (!String(r[12] || "").toUpperCase().includes("BINATANG")) continue;
+          const tgl = (r[2] || "").trim();
+          const m = tgl.match(/^(\d{4})-(\d{2})-(\d{2})/);
+          const detail = (r[14] || "").trim(), indikasi = (r[13] || "").trim();
+          gOut.push({
+            id: (r[1] || "").trim(), tgl,
+            tahun: m ? +m[1] : 0, bulan: m ? +m[2] : 0,
+            ultg: (r[3] || "-").trim(), gi: (r[4] || "-").trim(), bay: (r[5] || "-").trim(),
+            pht: (r[6] || "-").trim(), tipe_aset: (r[7] || "-").trim(), aset: (r[8] || "-").trim(),
+            tower: (r[9] || "-").trim(), line: (r[10] || "-").trim(), status: (r[11] || "-").trim(),
+            indikasi, detail, jenis_hewan: detectAnimal(detail, indikasi)
+          });
+        }
+        // Parse TRS_PLM
+        const trRows = parseCSV(t2);
+        const hdr2 = (trRows[1] || []).map(x => String(x || "").trim().toUpperCase());
+        const hasPantom = hdr2.length > 26 && hdr2[26].includes("PANTOM");
+        const off = hasPantom ? 6 : 0;
+        const protSpecs = [
+          ["TOP SKOR", [4, 6], [5, 7]], ["IRONMAN", [8, 10], [9, 11]], ["BOLUVES", [12], [13]],
+          ["JARING", [14], [15]], ["PELAKOR", [16], [17]], ["KAWAT SILET", [18], [19]],
+          ["ASB", [20], [21]], ["PEMVES", [22], [23]], ["TOGAR ABES", [24], [25]],
+          ["PANTOM / PANTOLA", [26], [27]], ["DURIAN", [28], [29]]
+        ];
+        const rtlSpecs = [
+          ["PEMBERSIHAN TAPAK TOWER", 49], ["BOLUVES", 50], ["JARING", 51], ["PEMVES", 52],
+          ["PELAKOR", 53], ["TOP SKOR", 54], ["IRON MAN", 55], ["KAWAT SILET", 56],
+          ["ASB", 57], ["TOGAR ABES", 58], ["PANTOM / PANTOLA", 59]
+        ];
+        const tOut = [];
+        for (let i = 3; i < trRows.length; i++) {
+          const r = trRows[i];
+          if (!r || r.length < 35 || !(r[3] || "").trim()) continue;
+          const isT = idx => idx < r.length && String(r[idx] || "").trim().toUpperCase() === "TRUE";
+          const val = idx => idx < r.length ? String(r[idx] || "").trim() : "";
+          const p = [], dts = [];
+          for (const [nm, bCols, dCols] of protSpecs) {
+            if (!hasPantom && (nm === "PANTOM / PANTOLA" || nm === "DURIAN")) continue;
+            if (bCols.some(isT)) {
+              p.push(nm);
+              const ds = dCols.map(val).filter(Boolean);
+              if (ds.length) dts.push(`${nm}: ${ds[0]}`);
+            }
+          }
+          const b1 = val(37 + off), b2 = val(38 + off);
+          const k = val(39 + off) || (b1 && b2 ? `${b1}, ${b2}` : (b1 || b2));
+          const rtl = [];
+          for (const [rnm, rcol] of rtlSpecs) {
+            const cIdx = hasPantom ? rcol : (rcol - 6);
+            if (!hasPantom && rnm === "PANTOM / PANTOLA") continue;
+            if (isT(cIdx)) rtl.push(rnm);
+          }
+          tOut.push({ u: val(1), s: val(2), t: val(3), p, d: dts.join("; "), r: Boolean(b1 || b2), b1, b2, k, ev: val(40 + off), rtl });
+        }
+        GGN_DATA = gOut;
+        TRS_DATA = tOut;
+        document.getElementById("sync-timestamp").textContent = "Live Sync " + new Date().toLocaleTimeString("id-ID");
+        initAllFilters();
+        renderAllViews();
+        showToast(`Sinkronisasi live berhasil! (${GGN_DATA.length} gangguan, ${TRS_DATA.length} tower)`);
+      } catch (e) {
+        showToast("Gagal sync live: " + e.message);
+      } finally {
+        btn.disabled = false;
+        txt.textContent = "Sinkronisasi Live";
+      }
+    }
+
+    // SEARCHABLE SELECT ENHANCER
+    function enhanceSearchableSelect(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      if (SS_INSTANCES[selectId]) { SS_INSTANCES[selectId].refresh(); return; }
+      sel.classList.add("hidden");
+      const wrap = document.createElement("div");
+      wrap.className = "ss-wrap";
+      const trig = document.createElement("button");
+      trig.type = "button";
+      trig.className = "ss-trigger";
+      const labelSpan = document.createElement("span");
+      labelSpan.className = "truncate";
+      const arrow = document.createElement("span");
+      arrow.textContent = "▼";
+      arrow.className = "text-[10px] opacity-70 shrink-0";
+      trig.append(labelSpan, arrow);
+
+      const panel = document.createElement("div");
+      panel.className = "ss-panel hidden";
+      const sw = document.createElement("div");
+      sw.className = "ss-search-wrap";
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.className = "ss-search-input"; inp.placeholder = "Ketik untuk mencari...";
+      sw.appendChild(inp);
+      const list = document.createElement("div");
+      list.className = "ss-list";
+      panel.append(sw, list);
+      wrap.append(trig, panel);
+      sel.parentNode.insertBefore(wrap, sel.nextSibling);
+
+      function renderList(q = "") {
+        list.innerHTML = "";
+        const ql = q.trim().toLowerCase();
+        const opts = Array.from(sel.options).filter(o => !ql || o.text.toLowerCase().includes(ql));
+        if (!opts.length) {
+          list.innerHTML = '<div class="ss-empty">Tidak ditemukan</div>';
+          return;
+        }
+        opts.forEach(o => {
+          const item = document.createElement("div");
+          item.className = "ss-opt" + (o.value === sel.value ? " ss-selected" : "");
+          item.textContent = o.text;
+          item.onclick = () => {
+            sel.value = o.value;
+            labelSpan.textContent = o.text;
+            closePanel();
+            sel.dispatchEvent(new Event("change"));
+          };
+          list.appendChild(item);
+        });
+      }
+      function closePanel() {
+        panel.classList.add("hidden");
+        trig.classList.remove("ss-open");
+        wrap.closest("section")?.classList.remove("ss-section-active");
+      }
+      trig.onclick = (e) => {
+        e.stopPropagation();
+        const isOpen = !panel.classList.contains("hidden");
+        document.querySelectorAll(".ss-panel").forEach(p => p.classList.add("hidden"));
+        document.querySelectorAll(".ss-trigger").forEach(t => t.classList.remove("ss-open"));
+        if (!isOpen) {
+          panel.classList.remove("hidden");
+          trig.classList.add("ss-open");
+          wrap.closest("section")?.classList.add("ss-section-active");
+          inp.value = "";
+          renderList("");
+          setTimeout(() => inp.focus(), 20);
+        }
+      };
+      inp.oninput = () => renderList(inp.value);
+      document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) closePanel(); });
+
+      const refresh = () => {
+        const cur = sel.options[sel.selectedIndex];
+        labelSpan.textContent = cur ? cur.text : "Semua";
+      };
+      refresh();
+      SS_INSTANCES[selectId] = { refresh };
+    }
+
+    function fillSelect(id, values, allLabel) {
+      const sel = document.getElementById(id);
+      const prev = sel.value;
+      sel.innerHTML = `<option value="ALL">${allLabel}</option>` +
+        values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+      if (values.includes(prev)) sel.value = prev;
+      else sel.value = "ALL";
+      if (SS_INSTANCES[id]) SS_INSTANCES[id].refresh();
+    }
+
+    function switchMainView(view) {
+      ACTIVE_VIEW = view;
+      ["ggn", "prot", "rtl"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
+        const mt = document.getElementById("main-tab-" + v);
+        const pt = document.getElementById("pill-tab-" + v);
+        mt.classList.remove("active-ggn", "active-prot", "active-rtl");
+        pt.classList.remove("active-ggn", "active-prot", "active-rtl");
+        if (v === view) {
+          mt.classList.add("active-" + v);
+          pt.classList.add("active-" + v);
+        }
+      });
+      const labels = {
+        ggn: "1. Pareto Gangguan Binatang",
+        prot: "2. Proteksi Anti Binatang",
+        rtl: "3. Kerawanan Hewan & RTL"
+      };
+      document.getElementById("active-tab-menu-label").textContent = labels[view];
+      document.getElementById("tab-menu-popover").classList.add("hidden");
+      document.getElementById("floating-tab-popover").classList.add("hidden");
+
+      const sl = document.getElementById("sheet-link");
+      const sll = document.getElementById("sheet-link-label");
+      if (view === "ggn") { sl.href = GGN_SHEET_URL; sll.textContent = "Sheet Gangguan"; }
+      else { sl.href = TRS_SHEET_URL; sll.textContent = "Sheet TRS_PLM"; }
+
+      if (view === "ggn") renderTab1();
+      else if (view === "prot") renderTab2();
+      else renderTab3();
+    }
+
+    function initAllFilters() {
+      // Tab 1
+      const years = [...new Set(GGN_DATA.map(d => d.tahun).filter(Boolean))].sort();
+      fillSelect("ggn-year", years.map(String), "Semua Tahun");
+      const mSel = document.getElementById("ggn-month");
+      mSel.innerHTML = '<option value="ALL">Semua Bulan</option>' +
+        BULAN_NAMES.slice(1).map((n, i) => `<option value="${i + 1}">${n}</option>`).join("");
+      fillSelect("ggn-ultg", [...new Set(GGN_DATA.map(d => d.ultg))].sort(), "Semua ULTG");
+      fillSelect("ggn-pht", [...new Set(GGN_DATA.map(d => d.pht))].sort(), "Semua Penghantar");
+      fillSelect("ggn-status", [...new Set(GGN_DATA.map(d => d.status))].sort(), "Semua Status");
+      fillSelect("ggn-hewan", [...new Set(GGN_DATA.map(d => d.jenis_hewan))].sort(), "Semua Hewan");
+
+      // Tab 2
+      const ultgs = [...new Set(TRS_DATA.map(d => d.u))].sort();
+      const phts = [...new Set(TRS_DATA.map(d => d.s))].sort();
+      fillSelect("prot-ultg", ultgs, "Semua ULTG");
+      fillSelect("prot-pht", phts, "Semua Penghantar");
+      fillSelect("prot-jenis", PROT_LIST, "Semua Jenis Proteksi");
+
+      // Tab 3
+      fillSelect("rtl-ultg", ultgs, "Semua ULTG");
+      fillSelect("rtl-pht", phts, "Semua Penghantar");
+      fillSelect("rtl-jenis", RTL_LIST, "Semua Jenis RTL");
+
+      ["ggn-pht", "prot-pht", "rtl-pht"].forEach(enhanceSearchableSelect);
+
+      // Update global badges
+      const installedCnt = TRS_DATA.filter(d => d.p.length > 0).length;
+      const rawanCnt = TRS_DATA.filter(d => d.r).length;
+      document.getElementById("badge-nav-ggn").textContent = GGN_DATA.length;
+      document.getElementById("pill-badge-ggn").textContent = GGN_DATA.length + " Baris";
+      document.getElementById("badge-nav-prot").textContent = installedCnt;
+      document.getElementById("pill-badge-prot").textContent = installedCnt + " / " + TRS_DATA.length;
+      document.getElementById("badge-nav-rtl").textContent = rawanCnt;
+      document.getElementById("pill-badge-rtl").textContent = rawanCnt + " Rawan";
+    }
+
+    // =========================================================================
+    // RENDER TAB 1: PARETO GANGGUAN BINATANG
+    // =========================================================================
+    function renderTab1() {
+      const yr = document.getElementById("ggn-year").value;
+      const mo = document.getElementById("ggn-month").value;
+      const ul = document.getElementById("ggn-ultg").value;
+      const ph = document.getElementById("ggn-pht").value;
+      const st = document.getElementById("ggn-status").value;
+      const hw = document.getElementById("ggn-hewan").value;
+      const q = (document.getElementById("ggn-search").value || "").trim().toLowerCase();
+
+      const base = GGN_DATA.filter(d =>
+        (yr === "ALL" || String(d.tahun) === yr) &&
+        (ul === "ALL" || d.ultg === ul) &&
+        (ph === "ALL" || d.pht === ph) &&
+        (st === "ALL" || d.status === st) &&
+        (hw === "ALL" || d.jenis_hewan === hw)
+      );
+
+      // Month pills
+      const mCounts = Array(13).fill(0);
+      base.forEach(d => { if (d.bulan >= 1 && d.bulan <= 12) mCounts[d.bulan]++; });
+      const pillsEl = document.getElementById("ggn-month-pills");
+      pillsEl.innerHTML = `<button onclick="setGgnMonth('ALL')" class="month-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${mo === 'ALL' ? 'active' : ''}">Semua (${base.length})</button>` +
+        BULAN_NAMES.slice(1).map((n, i) => {
+          const m = i + 1;
+          const act = String(m) === mo ? "active" : "";
+          const emp = mCounts[m] === 0 ? "empty-month" : "";
+          return `<button onclick="setGgnMonth('${m}')" class="month-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${act} ${emp}">${n} (${mCounts[m]})</button>`;
+        }).join("");
+
+      const rows = base.filter(d =>
+        (mo === "ALL" || String(d.bulan) === mo) &&
+        (!q || `${d.id} ${d.pht} ${d.tower} ${d.ultg} ${d.detail} ${d.jenis_hewan}`.toLowerCase().includes(q))
+      );
+      FILTERED_GGN = rows;
+
+      document.getElementById("ggn-filter-badge").textContent =
+        `${yr === "ALL" ? "Semua Tahun" : yr} • ${mo === "ALL" ? "Semua Bulan" : BULAN_NAMES[+mo]} • ${ul === "ALL" ? "Semua ULTG" : ul}`;
+
+      // KPIs
+      const uniqIds = new Set(rows.map(r => r.id).filter(Boolean)).size;
+      document.getElementById("kpi-ggn-total").textContent = rows.length.toLocaleString("id-ID");
+      document.getElementById("kpi-ggn-sub").textContent = `${uniqIds} Kejadian Fisik • ${rows.length} Baris Dampak`;
+
+      const byPht = {}, byUltg = {}, byHewan = {};
+      let cRec = 0, cTrip = 0;
+      rows.forEach(r => {
+        byPht[r.pht] = (byPht[r.pht] || 0) + 1;
+        byUltg[r.ultg] = (byUltg[r.ultg] || 0) + 1;
+        byHewan[r.jenis_hewan] = (byHewan[r.jenis_hewan] || 0) + 1;
+        const sl = r.status.toUpperCase();
+        if (sl.includes("TRIP") && !sl.includes("RECLOSE")) cTrip++;
+        else if (sl.includes("RECLOSE")) cRec++;
+      });
+      const topPht = Object.entries(byPht).sort((a, b) => b[1] - a[1])[0];
+      const topUltg = Object.entries(byUltg).sort((a, b) => b[1] - a[1])[0];
+      const topHewan = Object.entries(byHewan).filter(x => x[0] !== "Tidak Spesifik").sort((a, b) => b[1] - a[1])[0] || Object.entries(byHewan).sort((a, b) => b[1] - a[1])[0];
+
+      document.getElementById("kpi-ggn-top-pht-val").textContent = topPht ? `${topPht[1]} Kali` : "0 Kali";
+      document.getElementById("kpi-ggn-top-pht-name").textContent = topPht ? topPht[0] : "-";
+      document.getElementById("kpi-ggn-top-ultg-val").textContent = topUltg ? `${topUltg[1]} Kali` : "0 Kali";
+      document.getElementById("kpi-ggn-top-ultg-name").textContent = topUltg ? topUltg[0] : "-";
+      const recPct = rows.length ? Math.round(cRec / rows.length * 100) : 0;
+      document.getElementById("kpi-ggn-status-val").textContent = `${recPct}% Reclose`;
+      document.getElementById("kpi-ggn-status-sub").textContent = `Reclose: ${cRec} • Trip: ${cTrip}`;
+      document.getElementById("kpi-ggn-hewan-val").textContent = topHewan ? topHewan[0] : "-";
+      document.getElementById("kpi-ggn-hewan-sub").textContent = topHewan ? `${topHewan[1]} kejadian tercatat di detail` : "-";
+
+      // GRAFIK 1: PARETO PER PENGHANTAR (STACKED TAHUN + LINE KUMULATIF %)
+      const lim = document.getElementById("ggn-pareto-limit").value;
+      let sortedPht = Object.entries(byPht).sort((a, b) => b[1] - a[1]);
+      if (lim !== "ALL") sortedPht = sortedPht.slice(0, +lim);
+      const phtLabels = sortedPht.map(x => x[0]);
+      const years = [...new Set(rows.map(r => r.tahun).filter(Boolean))].sort();
+      const yrColors = ["#38bdf8", "#818cf8", "#f59e0b", "#10b981", "#f43f5e", "#0ea5e9", "#a855f7"];
+      const barDatasets = years.map((y, idx) => ({
+        type: "bar",
+        label: String(y),
+        data: phtLabels.map(p => rows.filter(r => r.pht === p && r.tahun === y).length),
+        backgroundColor: yrColors[idx % yrColors.length],
+        stack: "yr",
+        yAxisID: "y",
+        datalabels: { display: false }
+      }));
+      let cum = 0;
+      const totalAll = rows.length || 1;
+      const cumPct = sortedPht.map(x => { cum += x[1]; return +(cum / totalAll * 100).toFixed(1); });
+      const totalsArr = sortedPht.map(x => x[1]);
+      barDatasets.push({
+        type: "line",
+        label: "Kumulatif (%)",
+        data: cumPct,
+        borderColor: "#e11d48",
+        backgroundColor: "#e11d48",
+        borderWidth: 2.5,
+        tension: 0.25,
+        pointRadius: 4,
+        yAxisID: "y1",
+        datalabels: {
+          display: true, align: "top", offset: 4, color: "#e11d48",
+          font: { size: 10, weight: "bold" },
+          formatter: (v, ctx) => `${totalsArr[ctx.dataIndex]} (${v}%)`
+        }
+      });
+      destroyChart("ggnPareto");
+      CHARTS.ggnPareto = new Chart(document.getElementById("chart-ggn-pareto"), {
+        data: { labels: phtLabels, datasets: barDatasets },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "top" } },
+          scales: {
+            x: { stacked: true, ticks: { font: { size: 10 }, maxRotation: 35, minRotation: 20 } },
+            y: { stacked: true, beginAtZero: true, title: { display: true, text: "Jumlah Gangguan" } },
+            y1: { position: "right", min: 0, max: 105, grid: { drawOnChartArea: false }, title: { display: true, text: "Kumulatif (%)" } }
+          }
+        }
+      });
+
+      // GRAFIK 2: TREN TAHUNAN PER ULTG
+      const ultgList = Object.entries(byUltg).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      const uColors = ["#f43f5e", "#f59e0b", "#0ea5e9", "#10b981", "#8b5cf6", "#ec4899", "#06b6d4"];
+      destroyChart("ggnYearUltg");
+      CHARTS.ggnYearUltg = new Chart(document.getElementById("chart-ggn-year-ultg"), {
+        type: "bar",
+        data: {
+          labels: years.map(String),
+          datasets: ultgList.map((u, idx) => ({
+            label: u,
+            data: years.map(y => rows.filter(r => r.tahun === y && r.ultg === u).length),
+            backgroundColor: uColors[idx % uColors.length],
+            stack: "u",
+            datalabels: { display: false }
+          }))
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } },
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+        }
+      });
+
+      // GRAFIK BULANAN (GROUPED PER TAHUN + GARIS TOTAL GABUNGAN — GAYA DASHBOARD PETIR)
+      const mTotals = BULAN_NAMES.slice(1).map((_, i) => rows.filter(r => r.bulan === i + 1).length);
+      const maxMonthTotal = Math.max(...mTotals, 5);
+      const petirYrPalette = {
+        2021: "#7f8fa6",
+        2022: "#38bdf8",
+        2023: "#34d399",
+        2024: "#f59e0b",
+        2025: "#a78bfa",
+        2026: "#f43f5e"
+      };
+      const monthLabels = BULAN_NAMES.slice(1).map((n, i) => [n, `Total: ${mTotals[i]}`]);
+      destroyChart("ggnMonthly");
+      CHARTS.ggnMonthly = new Chart(document.getElementById("chart-ggn-monthly"), {
+        data: {
+          labels: monthLabels,
+          datasets: [
+            ...years.map((y, idx) => {
+              const yrData = BULAN_NAMES.slice(1).map((_, i) => rows.filter(r => r.tahun === y && r.bulan === i + 1).length);
+              const yrSum = yrData.reduce((a, b) => a + b, 0);
+              return {
+                type: "bar",
+                label: `${y} (${yrSum})`,
+                data: yrData,
+                backgroundColor: petirYrPalette[y] || yrColors[idx % yrColors.length],
+                borderRadius: 4,
+                barPercentage: 0.85,
+                categoryPercentage: 0.72,
+                order: 2,
+                datalabels: { display: false }
+              };
+            }),
+            {
+              type: "line",
+              label: `Total Gabungan (${rows.length})`,
+              data: mTotals,
+              borderColor: "#00529b",
+              backgroundColor: "#ffd100",
+              borderWidth: 2.5,
+              tension: 0.35,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              pointBackgroundColor: "#ffd100",
+              pointBorderColor: "#00529b",
+              pointBorderWidth: 2.5,
+              order: 1,
+              datalabels: {
+                display: true,
+                align: "top",
+                offset: 6,
+                font: { size: 11, weight: "bold" },
+                color: "#be123c",
+                formatter: v => v
+              }
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "top",
+              labels: { boxWidth: 12, padding: 14, font: { size: 11, weight: "bold" } }
+            }
+          },
+          scales: {
+            x: {
+              stacked: false,
+              ticks: { font: { size: 11, weight: "bold" } }
+            },
+            y: {
+              stacked: false,
+              beginAtZero: true,
+              suggestedMax: Math.ceil(maxMonthTotal * 1.18)
+            }
+          }
+        }
+      });
+
+      // GRAFIK 4: JENIS HEWAN
+      const hwSorted = Object.entries(byHewan).sort((a, b) => b[1] - a[1]);
+      destroyChart("ggnHewan");
+      CHARTS.ggnHewan = new Chart(document.getElementById("chart-ggn-hewan"), {
+        type: "doughnut",
+        data: {
+          labels: hwSorted.map(x => x[0]),
+          datasets: [{
+            data: hwSorted.map(x => x[1]),
+            backgroundColor: ["#f43f5e", "#f59e0b", "#10b981", "#0ea5e9", "#8b5cf6", "#64748b", "#94a3b8"],
+            datalabels: { color: "#fff", font: { weight: "bold", size: 11 }, formatter: v => v > 0 ? v : "" }
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } }
+        }
+      });
+
+      // GRAFIK 5: STATUS RECLOSE VS TRIP TOP 10
+      const top10Pht = Object.entries(byPht).sort((a, b) => b[1] - a[1]).slice(0, 10).map(x => x[0]);
+      destroyChart("ggnStatus");
+      CHARTS.ggnStatus = new Chart(document.getElementById("chart-ggn-status"), {
+        type: "bar",
+        data: {
+          labels: top10Pht,
+          datasets: [
+            { label: "Reclose", data: top10Pht.map(p => rows.filter(r => r.pht === p && r.status.toUpperCase() === "RECLOSE").length), backgroundColor: "#0ea5e9", stack: "s", datalabels: { display: false } },
+            { label: "Trip / Lainnya", data: top10Pht.map(p => rows.filter(r => r.pht === p && r.status.toUpperCase() !== "RECLOSE").length), backgroundColor: "#f43f5e", stack: "s", datalabels: { display: false } }
+          ]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+          scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true, ticks: { font: { size: 9 } } } }
+        }
+      });
+
+      // GRAFIK 6: SEBARAN LINE TOP 10
+      destroyChart("ggnLine");
+      CHARTS.ggnLine = new Chart(document.getElementById("chart-ggn-line"), {
+        type: "bar",
+        data: {
+          labels: top10Pht,
+          datasets: [
+            { label: "Line 1", data: top10Pht.map(p => rows.filter(r => r.pht === p && r.line === "Line 1").length), backgroundColor: "#10b981", stack: "l", datalabels: { display: false } },
+            { label: "Line 2", data: top10Pht.map(p => rows.filter(r => r.pht === p && r.line === "Line 2").length), backgroundColor: "#f59e0b", stack: "l", datalabels: { display: false } },
+            { label: "2 Line / Lain", data: top10Pht.map(p => rows.filter(r => r.pht === p && r.line !== "Line 1" && r.line !== "Line 2").length), backgroundColor: "#8b5cf6", stack: "l", datalabels: { display: false } }
+          ]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+          scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true, ticks: { font: { size: 9 } } } }
+        }
+      });
+
+      // TABLE TAB 1
+      document.getElementById("ggn-table-info").textContent = `Menampilkan ${rows.length} baris kejadian gangguan binatang`;
+      const tbody = document.getElementById("ggn-table-body");
+      tbody.innerHTML = rows.slice(0, 300).map(r => {
+        const badgeCls = r.status.toUpperCase() === "RECLOSE"
+          ? "bg-sky-500/20 text-sky-400" : "bg-rose-500/20 text-rose-400";
+        return `<tr>
+          <td class="px-3 py-2 font-mono font-bold whitespace-nowrap">${esc(r.id)}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${esc(r.tgl)}</td>
+          <td class="px-3 py-2 whitespace-nowrap font-semibold">${esc(r.ultg)}</td>
+          <td class="px-3 py-2 font-semibold">${esc(r.pht)}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${esc(r.tower)}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${esc(r.line)}</td>
+          <td class="px-3 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full font-bold ${badgeCls}">${esc(r.status)}</span></td>
+          <td class="px-3 py-2 whitespace-nowrap font-semibold">${esc(r.jenis_hewan)}</td>
+          <td class="px-3 py-2 max-w-xs truncate" title="${esc(r.detail)}">${esc(r.detail || r.indikasi)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function setGgnMonth(m) {
+      document.getElementById("ggn-month").value = m;
+      renderTab1();
+    }
+
+    // =========================================================================
+    // RENDER TAB 2: PROTEKSI ANTI BINATANG TERPASANG
+    // =========================================================================
+    function renderTab2() {
+      const ul = document.getElementById("prot-ultg").value;
+      const ph = document.getElementById("prot-pht").value;
+      const jn = document.getElementById("prot-jenis").value;
+      const st = document.getElementById("prot-status").value;
+      const q = (document.getElementById("prot-search").value || "").trim().toLowerCase();
+
+      const rows = TRS_DATA.filter(d =>
+        (ul === "ALL" || d.u === ul) &&
+        (ph === "ALL" || d.s === ph) &&
+        (jn === "ALL" || d.p.includes(jn)) &&
+        (st === "ALL" || (st === "TERPASANG" ? d.p.length > 0 : d.p.length === 0)) &&
+        (!q || `${d.t} ${d.s} ${d.u} ${d.p.join(" ")}`.toLowerCase().includes(q))
+      );
+      FILTERED_PROT = rows;
+
+      const installed = rows.filter(d => d.p.length > 0);
+      const uninstalled = rows.length - installed.length;
+      const totalUnits = rows.reduce((a, d) => a + d.p.length, 0);
+      const typeCounts = {};
+      PROT_LIST.forEach(t => typeCounts[t] = 0);
+      rows.forEach(d => d.p.forEach(x => typeCounts[x] = (typeCounts[x] || 0) + 1));
+      const topType = Object.entries(typeCounts).sort((a, b) => b[1] - a[1])[0];
+
+      document.getElementById("kpi-prot-total").textContent = rows.length.toLocaleString("id-ID");
+      document.getElementById("kpi-prot-seg-sub").textContent = `${new Set(rows.map(r => r.s)).size} Penghantar • ${new Set(rows.map(r => r.u)).size} ULTG`;
+      document.getElementById("kpi-prot-installed").textContent = installed.length.toLocaleString("id-ID");
+      document.getElementById("kpi-prot-pct").textContent = `${rows.length ? (installed.length / rows.length * 100).toFixed(1) : 0}% dari total tower`;
+      document.getElementById("kpi-prot-units").textContent = totalUnits.toLocaleString("id-ID");
+      document.getElementById("kpi-prot-top-type").textContent = topType && topType[1] > 0 ? topType[0] : "-";
+      document.getElementById("kpi-prot-top-type-sub").textContent = topType ? `${topType[1].toLocaleString("id-ID")} tower terpasang` : "0 tower";
+      document.getElementById("kpi-prot-uninstalled").textContent = uninstalled.toLocaleString("id-ID");
+      document.getElementById("kpi-prot-uninstalled-pct").textContent = `${rows.length ? (uninstalled / rows.length * 100).toFixed(1) : 0}% belum terpasang`;
+
+      // GRAFIK 1: PER ULTG
+      const ultgs = [...new Set(rows.map(r => r.u))].sort();
+      const uInst = ultgs.map(u => rows.filter(r => r.u === u && r.p.length > 0).length);
+      const uUnin = ultgs.map(u => rows.filter(r => r.u === u && r.p.length === 0).length);
+      const uPct = ultgs.map((u, i) => { const t = uInst[i] + uUnin[i]; return t ? +(uInst[i] / t * 100).toFixed(1) : 0; });
+
+      destroyChart("protUltg");
+      CHARTS.protUltg = new Chart(document.getElementById("chart-prot-ultg"), {
+        data: {
+          labels: ultgs,
+          datasets: [
+            { type: "bar", label: "Terpasang", data: uInst, backgroundColor: "#10b981", stack: "s", yAxisID: "y", datalabels: { display: true, color: "#fff", font: { size: 10, weight: "bold" }, formatter: v => v > 15 ? v : "" } },
+            { type: "bar", label: "Belum Terpasang", data: uUnin, backgroundColor: "#cbd5e1", stack: "s", yAxisID: "y", datalabels: { display: false } },
+            { type: "line", label: "% Cakupan", data: uPct, borderColor: "#00529b", backgroundColor: "#ffd100", borderWidth: 2.5, pointRadius: 4, yAxisID: "y1", datalabels: { display: true, align: "top", color: "#00529b", font: { size: 10, weight: "bold" }, formatter: v => v + "%" } }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+          scales: {
+            x: { stacked: true },
+            y: { stacked: true, beginAtZero: true, title: { display: true, text: "Jumlah Tower" } },
+            y1: { position: "right", min: 0, max: 100, grid: { drawOnChartArea: false }, title: { display: true, text: "% Terpasang" } }
+          }
+        }
+      });
+
+      // GRAFIK 2: 11 JENIS PROTEKSI
+      const tSorted = Object.entries(typeCounts).sort((a, b) => b[1] - a[1]);
+      destroyChart("protTypes");
+      CHARTS.protTypes = new Chart(document.getElementById("chart-prot-types"), {
+        type: "bar",
+        data: {
+          labels: tSorted.map(x => x[0]),
+          datasets: [{
+            label: "Tower Terpasang",
+            data: tSorted.map(x => x[1]),
+            backgroundColor: ["#00529b", "#10b981", "#f59e0b", "#0ea5e9", "#8b5cf6", "#f43f5e", "#14b8a6", "#ec4899", "#6366f1", "#84cc16", "#64748b"],
+            datalabels: { anchor: "end", align: "end", font: { size: 10, weight: "bold" }, color: "#0f172a" }
+          }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true } }
+        }
+      });
+
+      // GRAFIK 3: TOP PENGHANTAR TERPASANG
+      const phtMap = {};
+      rows.forEach(r => { if (r.p.length > 0) phtMap[r.s] = (phtMap[r.s] || 0) + 1; });
+      const pLim = document.getElementById("prot-pht-limit").value;
+      let pSorted = Object.entries(phtMap).sort((a, b) => b[1] - a[1]);
+      if (pLim !== "ALL") pSorted = pSorted.slice(0, +pLim);
+
+      destroyChart("protPht");
+      CHARTS.protPht = new Chart(document.getElementById("chart-prot-pht"), {
+        type: "bar",
+        data: {
+          labels: pSorted.map(x => x[0]),
+          datasets: [{
+            label: "Tower Terpasang",
+            data: pSorted.map(x => x[1]),
+            backgroundColor: "#10b981",
+            datalabels: { anchor: "end", align: "end", font: { size: 10, weight: "bold" } }
+          }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true }, y: { ticks: { font: { size: 9 } } } }
+        }
+      });
+
+      // GRAFIK 4: MATRIKS JENIS PER ULTG (TOP 6 JENIS)
+      const top6Types = tSorted.filter(x => x[1] > 0).slice(0, 6).map(x => x[0]);
+      const mColors = ["#00529b", "#10b981", "#f59e0b", "#0ea5e9", "#f43f5e", "#8b5cf6"];
+      destroyChart("protMatrix");
+      CHARTS.protMatrix = new Chart(document.getElementById("chart-prot-matrix"), {
+        type: "bar",
+        data: {
+          labels: ultgs,
+          datasets: top6Types.map((tp, idx) => ({
+            label: tp,
+            data: ultgs.map(u => rows.filter(r => r.u === u && r.p.includes(tp)).length),
+            backgroundColor: mColors[idx % mColors.length],
+            stack: "tp",
+            datalabels: { display: false }
+          }))
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } },
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+        }
+      });
+
+      // TABLE TAB 2 (show up to 400 rows, installed first)
+      const sortedRows = [...rows].sort((a, b) => b.p.length - a.p.length);
+      document.getElementById("prot-table-info").textContent = `Menampilkan ${Math.min(400, sortedRows.length)} dari ${sortedRows.length.toLocaleString("id-ID")} tower`;
+      document.getElementById("prot-table-body").innerHTML = sortedRows.slice(0, 400).map((r, i) => {
+        const badge = r.p.length > 0
+          ? '<span class="px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-400">TERPASANG</span>'
+          : '<span class="px-2 py-0.5 rounded-full font-bold bg-slate-500/20 text-slate-400">BELUM</span>';
+        const tags = r.p.length ? r.p.map(x => `<span class="inline-block mr-1 mb-0.5 px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold text-[10px]">${esc(x)}</span>`).join("") : "-";
+        return `<tr>
+          <td class="px-3 py-2 text-slate-400">${i + 1}</td>
+          <td class="px-3 py-2 font-semibold whitespace-nowrap">${esc(r.u)}</td>
+          <td class="px-3 py-2">${esc(r.s)}</td>
+          <td class="px-3 py-2 font-mono font-semibold whitespace-nowrap">${esc(r.t)}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${badge}</td>
+          <td class="px-3 py-2">${tags}</td>
+          <td class="px-3 py-2 text-slate-400">${esc(r.d || "-")}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    // =========================================================================
+    // RENDER TAB 3: KERAWANAN HEWAN & RENCANA PROTEKSI (RTL)
+    // =========================================================================
+    function renderTab3() {
+      const ul = document.getElementById("rtl-ultg").value;
+      const ph = document.getElementById("rtl-pht").value;
+      const hw = document.getElementById("rtl-hewan").value;
+      const ev = document.getElementById("rtl-eval").value;
+      const rj = document.getElementById("rtl-jenis").value;
+      const q = (document.getElementById("rtl-search").value || "").trim().toLowerCase();
+
+      const rows = TRS_DATA.filter(d => {
+        if (ul !== "ALL" && d.u !== ul) return false;
+        if (ph !== "ALL" && d.s !== ph) return false;
+        if (hw !== "ALL" && d.b1 !== hw && d.b2 !== hw) return false;
+        if (rj !== "ALL" && !d.rtl.includes(rj)) return false;
+        if (ev === "RAWAN_BELUM" && !(d.r && d.p.length === 0)) return false;
+        if (ev === "RAWAN_SUDAH" && !(d.r && d.p.length > 0)) return false;
+        if (ev === "ADA_RTL" && d.rtl.length === 0) return false;
+        if (ev === "NON_RAWAN" && d.r) return false;
+        if (q && !`${d.t} ${d.s} ${d.u} ${d.k} ${d.rtl.join(" ")}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      FILTERED_RTL = rows;
+
+      const rawan = rows.filter(d => d.r);
+      const covered = rawan.filter(d => d.p.length > 0);
+      const gap = rawan.filter(d => d.p.length === 0);
+      const withRtl = rows.filter(d => d.rtl.length > 0);
+      const rtlCounts = {};
+      RTL_LIST.forEach(x => rtlCounts[x] = 0);
+      let totalRtlItems = 0;
+      rows.forEach(d => d.rtl.forEach(x => { rtlCounts[x] = (rtlCounts[x] || 0) + 1; totalRtlItems++; }));
+      const topRtl = Object.entries(rtlCounts).sort((a, b) => b[1] - a[1])[0];
+
+      document.getElementById("kpi-rtl-rawan").textContent = rawan.length.toLocaleString("id-ID");
+      document.getElementById("kpi-rtl-rawan-sub").textContent = `${rows.length ? (rawan.length / rows.length * 100).toFixed(1) : 0}% dari ${rows.length.toLocaleString("id-ID")} tower`;
+      document.getElementById("kpi-rtl-covered").textContent = covered.length.toLocaleString("id-ID");
+      document.getElementById("kpi-rtl-covered-pct").textContent = `${rawan.length ? (covered.length / rawan.length * 100).toFixed(1) : 0}% dari titik rawan`;
+      document.getElementById("kpi-rtl-gap").textContent = gap.length.toLocaleString("id-ID");
+      document.getElementById("kpi-rtl-gap-pct").textContent = `${rawan.length ? (gap.length / rawan.length * 100).toFixed(1) : 0}% rawan belum terpasang`;
+      document.getElementById("kpi-rtl-towers").textContent = withRtl.length.toLocaleString("id-ID");
+      document.getElementById("kpi-rtl-items-sub").textContent = `${totalRtlItems.toLocaleString("id-ID")} total item pekerjaan RTL`;
+      document.getElementById("kpi-rtl-top-item").textContent = topRtl && topRtl[1] > 0 ? topRtl[0] : "-";
+      document.getElementById("kpi-rtl-top-item-sub").textContent = topRtl ? `${topRtl[1].toLocaleString("id-ID")} tower direncanakan` : "0 tower";
+
+      // GRAFIK 1: EVALUASI TITIK RAWAN PER ULTG
+      const ultgs = [...new Set(rows.map(r => r.u))].sort();
+      destroyChart("rtlEval");
+      CHARTS.rtlEval = new Chart(document.getElementById("chart-rtl-eval"), {
+        type: "bar",
+        data: {
+          labels: ultgs,
+          datasets: [
+            { label: "Rawan — Sudah Terpasang", data: ultgs.map(u => covered.filter(r => r.u === u).length), backgroundColor: "#10b981", stack: "e", datalabels: { color: "#fff", font: { size: 10, weight: "bold" }, formatter: v => v > 0 ? v : "" } },
+            { label: "Rawan — Belum Terpasang (Gap)", data: ultgs.map(u => gap.filter(r => r.u === u).length), backgroundColor: "#f43f5e", stack: "e", datalabels: { color: "#fff", font: { size: 10, weight: "bold" }, formatter: v => v > 0 ? v : "" } }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+        }
+      });
+
+      // GRAFIK 2: JENIS KERAWANAN PER ULTG
+      destroyChart("rtlAnimals");
+      CHARTS.rtlAnimals = new Chart(document.getElementById("chart-rtl-animals"), {
+        type: "bar",
+        data: {
+          labels: ultgs,
+          datasets: [
+            { label: "ULAR", data: ultgs.map(u => rawan.filter(r => r.u === u && (r.b1 === "ULAR" || r.b2 === "ULAR")).length), backgroundColor: "#f43f5e", datalabels: { display: false } },
+            { label: "KERA", data: ultgs.map(u => rawan.filter(r => r.u === u && (r.b1 === "KERA" || r.b2 === "KERA")).length), backgroundColor: "#f59e0b", datalabels: { display: false } },
+            { label: "BURUNG", data: ultgs.map(u => rawan.filter(r => r.u === u && (r.b1 === "BURUNG" || r.b2 === "BURUNG")).length), backgroundColor: "#0ea5e9", datalabels: { display: false } }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      // GRAFIK 3: TOP PENGHANTAR RAWAN
+      const rPhtMap = {};
+      rawan.forEach(r => rPhtMap[r.s] = (rPhtMap[r.s] || 0) + 1);
+      const rLim = document.getElementById("rtl-pht-limit").value;
+      let rSorted = Object.entries(rPhtMap).sort((a, b) => b[1] - a[1]);
+      if (rLim !== "ALL") rSorted = rSorted.slice(0, +rLim);
+      const rLabels = rSorted.map(x => x[0]);
+
+      destroyChart("rtlPht");
+      CHARTS.rtlPht = new Chart(document.getElementById("chart-rtl-pht"), {
+        type: "bar",
+        data: {
+          labels: rLabels,
+          datasets: [
+            { label: "Sudah Terpasang", data: rLabels.map(s => covered.filter(r => r.s === s).length), backgroundColor: "#10b981", stack: "rp", datalabels: { display: false } },
+            { label: "Gap Belum Pasang", data: rLabels.map(s => gap.filter(r => r.s === s).length), backgroundColor: "#f43f5e", stack: "rp", datalabels: { display: false } }
+          ]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+          scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true, ticks: { font: { size: 9 } } } }
+        }
+      });
+
+      // GRAFIK 4: VOLUME RTL PER JENIS
+      const rtlSorted = Object.entries(rtlCounts).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+      destroyChart("rtlPlan");
+      CHARTS.rtlPlan = new Chart(document.getElementById("chart-rtl-plan"), {
+        type: "bar",
+        data: {
+          labels: rtlSorted.map(x => x[0]),
+          datasets: [{
+            label: "Volume RTL (Tower)",
+            data: rtlSorted.map(x => x[1]),
+            backgroundColor: ["#00529b", "#f59e0b", "#10b981", "#0ea5e9", "#f43f5e", "#8b5cf6", "#14b8a6", "#ec4899", "#6366f1"],
+            datalabels: { anchor: "end", align: "end", font: { size: 10, weight: "bold" }, color: "#0f172a" }
+          }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true } }
+        }
+      });
+
+      // TABLE TAB 3: prioritize RAWAN_BELUM > RAWAN_SUDAH > ADA_RTL > NON_RAWAN
+      const prio = d => (d.r && d.p.length === 0) ? 0 : (d.r ? 1 : (d.rtl.length > 0 ? 2 : 3));
+      const sorted = [...rows].sort((a, b) => prio(a) - prio(b));
+      document.getElementById("rtl-table-info").textContent = `Menampilkan ${Math.min(400, sorted.length)} dari ${sorted.length.toLocaleString("id-ID")} tower`;
+      document.getElementById("rtl-table-body").innerHTML = sorted.slice(0, 400).map((r, i) => {
+        const stBadge = (r.r && r.p.length === 0)
+          ? '<span class="px-2 py-0.5 rounded-full font-bold bg-rose-500/20 text-rose-400">RAWAN • BELUM PASANG</span>'
+          : (r.r ? '<span class="px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-400">RAWAN • TERPASANG</span>'
+            : '<span class="px-2 py-0.5 rounded-full font-bold bg-slate-500/20 text-slate-400">NON RAWAN</span>');
+        const pTags = r.p.length ? r.p.map(x => `<span class="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">${esc(x)}</span>`).join("") : "-";
+        const rTags = r.rtl.length ? r.rtl.map(x => `<span class="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold text-[10px]">${esc(x)}</span>`).join("") : "-";
+        return `<tr>
+          <td class="px-3 py-2 text-slate-400">${i + 1}</td>
+          <td class="px-3 py-2 font-semibold whitespace-nowrap">${esc(r.u)}</td>
+          <td class="px-3 py-2">${esc(r.s)}</td>
+          <td class="px-3 py-2 font-mono font-semibold whitespace-nowrap">${esc(r.t)}</td>
+          <td class="px-3 py-2 font-bold text-rose-400 whitespace-nowrap">${esc(r.k || "-")}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${stBadge}</td>
+          <td class="px-3 py-2">${pTags}</td>
+          <td class="px-3 py-2">${rTags}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderAllViews() {
+      if (ACTIVE_VIEW === "ggn") renderTab1();
+      else if (ACTIVE_VIEW === "prot") renderTab2();
+      else renderTab3();
+    }
+
+    // EXPORT CSV
+    function exportActiveCSV() {
+      let headers, lines, fname;
+      if (ACTIVE_VIEW === "ggn") {
+        fname = "pareto_gangguan_binatang.csv";
+        headers = ["ID Gangguan", "Tanggal", "ULTG", "Penghantar", "Tower", "Line", "Status", "Jenis Hewan", "Detail"];
+        lines = FILTERED_GGN.map(r => [r.id, r.tgl, r.ultg, r.pht, r.tower, r.line, r.status, r.jenis_hewan, r.detail]);
+      } else if (ACTIVE_VIEW === "prot") {
+        fname = "proteksi_anti_binatang.csv";
+        headers = ["ULTG", "Penghantar", "Tower", "Status", "Proteksi Terpasang", "Tanggal"];
+        lines = FILTERED_PROT.map(r => [r.u, r.s, r.t, r.p.length ? "TERPASANG" : "BELUM", r.p.join(" - "), r.d]);
+      } else {
+        fname = "kerawanan_dan_rtl_binatang.csv";
+        headers = ["ULTG", "Penghantar", "Tower", "Kerawanan Hewan", "Proteksi Terpasang", "Rencana Tindak Lanjut (RTL)"];
+        lines = FILTERED_RTL.map(r => [r.u, r.s, r.t, r.k, r.p.join(" - "), r.rtl.join(" - ")]);
+      }
+      const csv = [headers, ...lines].map(row => row.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = fname; a.click();
+      showToast(`Export CSV berhasil: ${fname}`);
+    }
+
+    // COPY WA RESUME
+    function copyWaText(text) {
+      navigator.clipboard.writeText(text).then(() => showToast("Resume WhatsApp disalin ke clipboard!"))
+        .catch(() => showToast("Gagal menyalin ke clipboard"));
+    }
+
+    document.getElementById("btn-ggn-wa").onclick = () => {
+      const byPht = {};
+      FILTERED_GGN.forEach(r => byPht[r.pht] = (byPht[r.pht] || 0) + 1);
+      const top5 = Object.entries(byPht).sort((a, b) => b[1] - a[1]).slice(0, 5)
+        .map((x, i) => `${i + 1}. ${x[0]}: *${x[1]} kali*`).join("\n");
+      const msg = `*RESUME PARETO GANGGUAN BINATANG*\n*PT PLN (Persero) UPT Palembang & Babel*\n\nTotal Gangguan: *${FILTERED_GGN.length} baris*\n\n*Top 5 Penghantar:*\n${top5 || "-"}`;
+      copyWaText(msg);
+    };
+
+    document.getElementById("btn-prot-wa").onclick = () => {
+      const inst = FILTERED_PROT.filter(r => r.p.length > 0).length;
+      const pct = FILTERED_PROT.length ? (inst / FILTERED_PROT.length * 100).toFixed(1) : 0;
+      const msg = `*RESUME PROTEKSI ANTI BINATANG TERPASANG*\n*PT PLN (Persero) UPT Palembang & Babel*\n\nTotal Tower: *${FILTERED_PROT.length}*\nTerpasang: *${inst} tower (${pct}%)*\nBelum Terpasang: *${FILTERED_PROT.length - inst} tower*`;
+      copyWaText(msg);
+    };
+
+    document.getElementById("btn-rtl-wa").onclick = () => {
+      const rwn = FILTERED_RTL.filter(r => r.r);
+      const gap = rwn.filter(r => r.p.length === 0);
+      const rtl = FILTERED_RTL.filter(r => r.rtl.length > 0);
+      const msg = `*RESUME KERAWANAN HEWAN & RENCANA PROTEKSI (RTL)*\n*PT PLN (Persero) UPT Palembang & Babel*\n\nTotal Rawan Binatang: *${rwn.length} tower*\nSudah Terproteksi: *${rwn.length - gap.length} tower*\nGap Belum Terpasang: *${gap.length} tower*\nMasuk Rencana RTL: *${rtl.length} tower*`;
+      copyWaText(msg);
+    };
+
+    // EVENT BINDINGS
+    ["ggn-year", "ggn-month", "ggn-ultg", "ggn-pht", "ggn-status", "ggn-hewan", "ggn-pareto-limit"].forEach(id =>
+      document.getElementById(id).addEventListener("change", renderTab1));
+    document.getElementById("ggn-search").addEventListener("input", renderTab1);
+    document.getElementById("btn-ggn-reset").onclick = () => {
+      ["ggn-year", "ggn-month", "ggn-ultg", "ggn-pht", "ggn-status", "ggn-hewan"].forEach(id => {
+        document.getElementById(id).value = "ALL";
+        if (SS_INSTANCES[id]) SS_INSTANCES[id].refresh();
+      });
+      document.getElementById("ggn-search").value = "";
+      renderTab1();
+    };
+
+    ["prot-ultg", "prot-pht", "prot-jenis", "prot-status", "prot-pht-limit"].forEach(id =>
+      document.getElementById(id).addEventListener("change", renderTab2));
+    document.getElementById("prot-search").addEventListener("input", renderTab2);
+    document.getElementById("btn-prot-reset").onclick = () => {
+      ["prot-ultg", "prot-pht", "prot-jenis", "prot-status"].forEach(id => {
+        document.getElementById(id).value = "ALL";
+        if (SS_INSTANCES[id]) SS_INSTANCES[id].refresh();
+      });
+      document.getElementById("prot-search").value = "";
+      renderTab2();
+    };
+
+    ["rtl-ultg", "rtl-pht", "rtl-hewan", "rtl-eval", "rtl-jenis", "rtl-pht-limit"].forEach(id =>
+      document.getElementById(id).addEventListener("change", renderTab3));
+    document.getElementById("rtl-search").addEventListener("input", renderTab3);
+    document.getElementById("btn-rtl-reset").onclick = () => {
+      ["rtl-ultg", "rtl-pht", "rtl-hewan", "rtl-eval", "rtl-jenis"].forEach(id => {
+        document.getElementById(id).value = "ALL";
+        if (SS_INSTANCES[id]) SS_INSTANCES[id].refresh();
+      });
+      document.getElementById("rtl-search").value = "";
+      renderTab3();
+    };
+
+    // HEADER CONTROLS
+    document.getElementById("btn-tab-menu-toggle").onclick = (e) => {
+      e.stopPropagation();
+      document.getElementById("tab-menu-popover").classList.toggle("hidden");
+    };
+    document.getElementById("btn-floating-tab-toggle").onclick = (e) => {
+      e.stopPropagation();
+      document.getElementById("floating-tab-popover").classList.toggle("hidden");
+    };
+    document.addEventListener("click", () => {
+      document.getElementById("tab-menu-popover").classList.add("hidden");
+      document.getElementById("floating-tab-popover").classList.add("hidden");
+    });
+    window.addEventListener("scroll", () => {
+      document.getElementById("floating-tab-wrap").classList.toggle("hidden", window.scrollY < 260);
+    });
+
+    document.getElementById("btn-theme-toggle").onclick = () => {
+      const isPln = document.body.classList.toggle("theme-pln");
+      document.getElementById("theme-icon").textContent = isPln ? "🌙" : "☀️";
+      document.getElementById("theme-label").textContent = isPln ? "Mode Gelap" : "Tema PLN";
+      Object.values(CHARTS).forEach(ch => ch.update());
+    };
+    document.getElementById("btn-export-csv").onclick = exportActiveCSV;
+    document.getElementById("btn-sync").onclick = fetchLiveFromGoogleSheetsDirect;
+
+    // BOOT
+    (function boot() {
+      const d = window.ANTI_BINATANG_DATA || { ggn_binatang: [], trs_plm: [], generated_at: "-" };
+      GGN_DATA = d.ggn_binatang || [];
+      TRS_DATA = d.trs_plm || [];
+      document.getElementById("sync-timestamp").textContent = "Snapshot " + (d.generated_at || "-");
+      initAllFilters();
+      switchMainView("ggn");
+    })();
+  </script>
+</body>
+</html>
