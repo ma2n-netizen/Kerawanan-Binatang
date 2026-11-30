@@ -39,6 +39,12 @@
       border-color: #fbbf24 !important;
       box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
     }
+    .main-nav-tab.active-eval {
+      background: linear-gradient(135deg, #ea580c, #dc2626);
+      color: #ffffff !important;
+      border-color: #fb923c !important;
+      box-shadow: 0 4px 18px rgba(234, 88, 12, 0.35);
+    }
     .month-chip { transition: all 0.15s ease; }
     .month-chip.active {
       background: linear-gradient(135deg, #f43f5e, #e11d48);
@@ -73,12 +79,12 @@
     body.theme-pln #tab-menu-popover .text-slate-400,
     body.theme-pln #floating-tab-popover .text-slate-400 { color: #00529b !important; }
     body.theme-pln #floating-tab-popover button { background-color: #f1f5f9; color: #1e293b; }
-    body.theme-pln .main-nav-tab:not(.active-ggn):not(.active-prot):not(.active-rtl) {
+    body.theme-pln .main-nav-tab:not(.active-ggn):not(.active-prot):not(.active-rtl):not(.active-eval) {
       background-color: #f1f5f9 !important;
       color: #1e293b !important;
       border-color: #cbd5e1 !important;
     }
-    body.theme-pln .main-nav-tab:not(.active-ggn):not(.active-prot):not(.active-rtl):hover {
+    body.theme-pln .main-nav-tab:not(.active-ggn):not(.active-prot):not(.active-rtl):not(.active-eval):hover {
       background-color: #e0f2fe !important;
       border-color: #0077b6 !important;
       color: #00529b !important;
@@ -191,7 +197,7 @@
               DASHBOARD ANALISA &amp; PROTEKSI ANTI BINATANG TRANSMISI
             </h1>
             <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-400/25 text-amber-200 border border-amber-300/40">
-              3 MODUL TERINTEGRASI
+              4 MODUL TERINTEGRASI
             </span>
           </div>
           <p class="text-xs text-slate-400 mt-0.5">
@@ -228,6 +234,11 @@
               <span class="flex items-center gap-2"><span>📋</span><span>3. Kerawanan Hewan &amp; RTL</span></span>
               <span id="badge-nav-rtl" class="px-2 py-0.5 text-[11px] rounded-full bg-amber-500/20 text-amber-300 font-bold">0</span>
             </button>
+            <button id="main-tab-eval" onclick="switchMainView('eval')"
+                    class="main-nav-tab w-full px-3.5 py-2.5 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 flex items-center justify-between gap-2 text-left">
+              <span class="flex items-center gap-2"><span>🔥</span><span>4. Evaluasi Kerawanan &amp; 5 Cluster</span></span>
+              <span id="badge-nav-eval" class="px-2 py-0.5 text-[11px] rounded-full bg-orange-500/20 text-orange-300 font-bold">5 Cluster</span>
+            </button>
           </div>
         </div>
 
@@ -254,7 +265,7 @@
 
   <!-- QUICK TAB BAR (VISIBLE BELOW HEADER) -->
   <div class="max-w-[1600px] mx-auto px-4 lg:px-6 pt-4">
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
       <button id="pill-tab-ggn" onclick="switchMainView('ggn')"
               class="main-nav-tab active-ggn px-4 py-2.5 rounded-xl text-xs font-extrabold border flex items-center justify-between transition">
         <span>🐍 1. Pareto Gangguan Binatang</span>
@@ -262,13 +273,18 @@
       </button>
       <button id="pill-tab-prot" onclick="switchMainView('prot')"
               class="main-nav-tab px-4 py-2.5 rounded-xl text-xs font-extrabold border flex items-center justify-between transition">
-        <span>🛡️ 2. Proteksi Anti Binatang Terpasang</span>
+        <span>🛡️ 2. Proteksi Anti Binatang</span>
         <span id="pill-badge-prot" class="px-2 py-0.5 rounded-full bg-black/15 text-[11px]">0</span>
       </button>
       <button id="pill-tab-rtl" onclick="switchMainView('rtl')"
               class="main-nav-tab px-4 py-2.5 rounded-xl text-xs font-extrabold border flex items-center justify-between transition">
-        <span>📋 3. Kerawanan Hewan &amp; Rencana Proteksi (RTL)</span>
+        <span>📋 3. Kerawanan Hewan &amp; RTL</span>
         <span id="pill-badge-rtl" class="px-2 py-0.5 rounded-full bg-black/15 text-[11px]">0</span>
+      </button>
+      <button id="pill-tab-eval" onclick="switchMainView('eval')"
+              class="main-nav-tab px-4 py-2.5 rounded-xl text-xs font-extrabold border flex items-center justify-between transition">
+        <span>🔥 4. Kerawanan &amp; 5 Cluster</span>
+        <span id="pill-badge-eval" class="px-2 py-0.5 rounded-full bg-black/15 text-[11px]">Per Tower</span>
       </button>
     </div>
   </div>
@@ -281,6 +297,7 @@
       <button onclick="switchMainView('ggn')" class="w-full px-3 py-2 rounded-xl text-xs font-bold text-left hover:bg-rose-500 hover:text-white transition">🐍 1. Pareto Gangguan Binatang</button>
       <button onclick="switchMainView('prot')" class="w-full px-3 py-2 rounded-xl text-xs font-bold text-left hover:bg-emerald-500 hover:text-white transition">🛡️ 2. Proteksi Anti Binatang</button>
       <button onclick="switchMainView('rtl')" class="w-full px-3 py-2 rounded-xl text-xs font-bold text-left hover:bg-amber-500 hover:text-slate-950 transition">📋 3. Kerawanan Hewan &amp; RTL</button>
+      <button onclick="switchMainView('eval')" class="w-full px-3 py-2 rounded-xl text-xs font-bold text-left hover:bg-orange-600 hover:text-white transition">🔥 4. Kerawanan &amp; 5 Cluster</button>
     </div>
     <button id="btn-floating-tab-toggle" type="button"
             class="ml-auto px-4 py-2.5 rounded-full text-xs font-extrabold bg-[#00529b] hover:bg-[#0066b2] text-white border-2 border-[#ffd100] shadow-xl flex items-center gap-2 transition">
@@ -852,6 +869,229 @@
     </section>
   </main>
 
+  <!-- ========================================================================= -->
+  <!-- TAB 4: EVALUASI KERAWANAN BINATANG PER TOWER & 5 CLUSTER (GAYA TAB PETIR) -->
+  <!-- ========================================================================= -->
+  <main id="view-eval" class="hidden max-w-[1600px] mx-auto px-4 lg:px-6 pt-4 space-y-5">
+
+    <!-- PANEL FILTER EVALUASI KERAWANAN BINATANG -->
+    <section class="glass-card rounded-2xl p-4 lg:p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-orange-400 text-base">🔥</span>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Evaluasi Kerawanan Binatang &amp; Histori Gangguan Per Tower</h2>
+          <span id="eval-filter-badge" class="ml-2 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30">
+            Memuat Segmen...
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-export-eval-csv" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5">
+            <span>⬇️</span><span>Export CSV Evaluasi</span>
+          </button>
+          <button id="btn-reset-eval" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Reset Filter
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 text-xs">
+        <div>
+          <label class="block font-bold uppercase tracking-wider text-orange-400 mb-1">🏢 Filter ULTG</label>
+          <select id="eval-ultg" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold">
+            <option value="ALL">Semua ULTG</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2">
+          <label class="block font-bold uppercase tracking-wider text-orange-400 mb-1">⚡ Filter Penghantar (Segmen)</label>
+          <select id="eval-induk" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold">
+            <option value="">Pilih Penghantar...</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold uppercase tracking-wider text-orange-400 mb-1">📅 Tahun Histori Gangguan</label>
+          <select id="eval-year" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold">
+            <option value="ALL">Semua Tahun (2021–2026)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold uppercase tracking-wider text-orange-400 mb-1">🎯 Rentang No Tower (Opsional)</label>
+          <div class="flex items-center gap-1.5">
+            <input id="eval-tower-from" type="number" min="1" placeholder="Dari" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold" />
+            <span class="text-slate-400 font-bold">–</span>
+            <input id="eval-tower-to" type="number" min="1" placeholder="Sampai" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 KPI CARDS EVALUASI KERAWANAN BINATANG -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-slate-400">
+        <div class="text-[11px] font-bold uppercase text-slate-400">Total Tower Segmen</div>
+        <div id="eval-kpi-towers" class="text-2xl font-extrabold text-white mt-1">0</div>
+        <div id="eval-kpi-towers-sub" class="text-[11px] text-slate-400 mt-0.5">-</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-rose-500">
+        <div class="text-[11px] font-bold uppercase text-slate-400">Histori Gangguan</div>
+        <div id="eval-kpi-ggn" class="text-2xl font-extrabold text-rose-400 mt-1">0</div>
+        <div id="eval-kpi-ggn-sub" class="text-[11px] text-slate-400 mt-0.5">0 Tower terdampak</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-amber-500">
+        <div class="text-[11px] font-bold uppercase text-slate-400">Tower Rawan Hewan</div>
+        <div id="eval-kpi-rawan" class="text-2xl font-extrabold text-amber-400 mt-1">0</div>
+        <div id="eval-kpi-rawan-sub" class="text-[11px] text-slate-400 mt-0.5">0% dari segmen</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-orange-500">
+        <div class="text-[11px] font-bold uppercase text-slate-400">Gap Belum Pasang</div>
+        <div id="eval-kpi-gap" class="text-2xl font-extrabold text-orange-400 mt-1">0</div>
+        <div id="eval-kpi-gap-sub" class="text-[11px] text-slate-400 mt-0.5">Rawan tanpa proteksi</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-500">
+        <div class="text-[11px] font-bold uppercase text-slate-400">Proteksi Terpasang</div>
+        <div id="eval-kpi-prot" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
+        <div id="eval-kpi-prot-sub" class="text-[11px] text-slate-400 mt-0.5">0% cakupan segmen</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-sky-500">
+        <div class="text-[11px] font-bold uppercase text-slate-400">Rencana RTL</div>
+        <div id="eval-kpi-rtl" class="text-2xl font-extrabold text-sky-400 mt-1">0</div>
+        <div id="eval-kpi-rtl-sub" class="text-[11px] text-slate-400 mt-0.5">Tower direncanakan</div>
+      </div>
+    </section>
+
+    <!-- GRAFIK FULL-WIDTH PROFIL KERAWANAN BINATANG PER TOWER (5 CLUSTER) -->
+    <section class="glass-card rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-orange-600 text-white">GRAFIK PROFIL PER TOWER • 5 CLUSTER</span>
+            <h3 id="eval-chart-title" class="text-sm lg:text-base font-extrabold text-white">
+              Profil Kerawanan Hewan, Histori Gangguan Binatang &amp; Status Proteksi Per Tower
+            </h3>
+          </div>
+          <p id="eval-chart-subtitle" class="text-xs text-slate-400 mt-0.5">
+            Batang Merah: Frekuensi Histori Gangguan • Titik Penanda: Jenis Kerawanan Hewan (Ular / Kera / Burung) &amp; Status Proteksi Terpasang per Tower.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div id="eval-kat-pills" class="flex flex-wrap items-center gap-1.5 mr-2"></div>
+          <span class="text-slate-400 font-semibold">Cluster:</span>
+          <select id="eval-cluster-select" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold">
+            <option value="ALL">Semua Cluster (5 Cluster Overview)</option>
+            <option value="Cluster 1">Cluster 1</option>
+            <option value="Cluster 2">Cluster 2</option>
+            <option value="Cluster 3">Cluster 3</option>
+            <option value="Cluster 4">Cluster 4</option>
+            <option value="Cluster 5">Cluster 5</option>
+          </select>
+        </div>
+      </div>
+      <div class="relative w-full" style="height: 450px;">
+        <canvas id="chart-eval-profile"></canvas>
+      </div>
+    </section>
+
+    <!-- MATRIKS RINGKASAN & PEMERINGKATAN 5 CLUSTER -->
+    <section class="glass-card rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-[#00529b] text-white">RINGKASAN &amp; ANALISA 5 CLUSTER</span>
+            <h3 class="text-sm lg:text-base font-extrabold text-white">
+              Matriks Evaluasi &amp; Pemeringkatan 5 Cluster Kerawanan Binatang
+            </h3>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Diurutkan dari cluster dengan frekuensi gangguan binatang &amp; tingkat kerawanan tertinggi. Klik tombol <strong>Zoom</strong> untuk fokus grafik ke cluster tersebut.
+          </p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr>
+              <th class="py-2.5 px-3 font-bold">Cluster</th>
+              <th class="py-2.5 px-3 font-bold">Rentang Tower</th>
+              <th class="py-2.5 px-3 text-right font-bold">Jml Twr</th>
+              <th class="py-2.5 px-3 text-right font-bold text-rose-400">Histori Ggn</th>
+              <th class="py-2.5 px-3 text-right font-bold">Kontribusi</th>
+              <th class="py-2.5 px-3 text-right font-bold text-amber-400">Twr Rawan</th>
+              <th class="py-2.5 px-3 font-bold">Dominasi Hewan</th>
+              <th class="py-2.5 px-3 text-right font-bold text-emerald-400">Terpasang</th>
+              <th class="py-2.5 px-3 text-right font-bold text-orange-400">Gap Belum Pasang</th>
+              <th class="py-2.5 px-3 text-right font-bold text-sky-400">Rencana RTL</th>
+              <th class="py-2.5 px-3 font-bold">Kategori</th>
+              <th class="py-2.5 px-3 text-center font-bold">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="eval-cluster-tbody" class="divide-y divide-slate-800/80"></tbody>
+          <tfoot id="eval-cluster-tfoot" class="font-bold border-t-2 border-orange-500/50"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- KESIMPULAN OTOMATIS & EKSTRAK FORMAT CHAT WA -->
+    <section class="glass-card rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-[#16a34a] text-white">KESIMPULAN GRAFIK • SIAP KIRIM WA</span>
+            <h3 class="text-sm lg:text-base font-extrabold text-white">
+              Ekstrak Kesimpulan Evaluasi Kerawanan Binatang (Format Grup WhatsApp)
+            </h3>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Otomatis merangkum profil segmen, cluster paling kritis, titik tower hotspot gangguan, rawan hewan belum terpasang, serta rencana RTL.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="btn-eval-wa-open" href="https://wa.me/" target="_blank" rel="noopener"
+             class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
+            <span>📲</span><span>Buka WhatsApp</span>
+          </a>
+          <button id="btn-eval-wa-copy" type="button"
+                  class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#16a34a] hover:bg-[#15803d] text-white flex items-center gap-1.5 shadow-md transition">
+            <span>📋</span><span>Copy Kesimpulan WA</span>
+          </button>
+        </div>
+      </div>
+      <textarea id="eval-wa-summary" rows="11"
+                class="w-full p-3.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-200 font-mono text-xs leading-relaxed focus:outline-none focus:border-orange-500"></textarea>
+    </section>
+
+    <!-- TABEL DATA EVALUASI KERAWANAN PER TOWER -->
+    <section class="glass-card rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-orange-400 text-base">📋</span>
+          <h3 class="text-sm font-extrabold text-white uppercase tracking-wider">Data Evaluasi Kerawanan Binatang Per Tower</h3>
+          <span id="eval-table-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-orange-500/20 text-orange-300">0 tower</span>
+        </div>
+        <input id="eval-search" type="search" placeholder="Cari nomor tower, cluster, hewan, kategori (KRITIS/TINGGI), atau proteksi..."
+               class="w-full sm:w-80 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs" />
+      </div>
+      <div class="overflow-x-auto max-h-[500px] overflow-y-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 z-10">
+            <tr>
+              <th class="py-2.5 px-3 font-bold">No Twr</th>
+              <th class="py-2.5 px-3 font-bold">Cluster</th>
+              <th class="py-2.5 px-3 font-bold">Nama Tower</th>
+              <th class="py-2.5 px-3 font-bold">Rawan Hewan</th>
+              <th class="py-2.5 px-3 text-right font-bold text-rose-400">Histori Ggn</th>
+              <th class="py-2.5 px-3 font-bold">Histori Gangguan Terakhir</th>
+              <th class="py-2.5 px-3 font-bold">Proteksi Terpasang</th>
+              <th class="py-2.5 px-3 font-bold">Rencana RTL</th>
+              <th class="py-2.5 px-3 text-right font-bold">Skor</th>
+              <th class="py-2.5 px-3 font-bold">Kategori</th>
+            </tr>
+          </thead>
+          <tbody id="eval-tbody" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
   <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-2xl border border-emerald-400/50"></div>
 
@@ -873,6 +1113,7 @@
     let FILTERED_GGN = [];
     let FILTERED_PROT = [];
     let FILTERED_RTL = [];
+    let FILTERED_EVAL = [];
     const CHARTS = {};
     const SS_INSTANCES = {};
 
@@ -1130,12 +1371,12 @@
 
     function switchMainView(view) {
       ACTIVE_VIEW = view;
-      ["ggn", "prot", "rtl"].forEach(v => {
+      ["ggn", "prot", "rtl", "eval"].forEach(v => {
         document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
         const mt = document.getElementById("main-tab-" + v);
         const pt = document.getElementById("pill-tab-" + v);
-        mt.classList.remove("active-ggn", "active-prot", "active-rtl");
-        pt.classList.remove("active-ggn", "active-prot", "active-rtl");
+        mt.classList.remove("active-ggn", "active-prot", "active-rtl", "active-eval");
+        pt.classList.remove("active-ggn", "active-prot", "active-rtl", "active-eval");
         if (v === view) {
           mt.classList.add("active-" + v);
           pt.classList.add("active-" + v);
@@ -1144,7 +1385,8 @@
       const labels = {
         ggn: "1. Pareto Gangguan Binatang",
         prot: "2. Proteksi Anti Binatang",
-        rtl: "3. Kerawanan Hewan & RTL"
+        rtl: "3. Kerawanan Hewan & RTL",
+        eval: "4. Evaluasi Kerawanan & 5 Cluster"
       };
       document.getElementById("active-tab-menu-label").textContent = labels[view];
       document.getElementById("tab-menu-popover").classList.add("hidden");
@@ -1157,7 +1399,23 @@
 
       if (view === "ggn") renderTab1();
       else if (view === "prot") renderTab2();
-      else renderTab3();
+      else if (view === "rtl") renderTab3();
+      else renderTab4();
+    }
+
+    function populateEvalIndukDropdown() {
+      const u = document.getElementById("eval-ultg").value;
+      const segs = [...new Set(TRS_DATA.filter(d => u === "ALL" || d.u === u).map(d => d.s))].sort();
+      const sel = document.getElementById("eval-induk");
+      const prev = sel.value;
+      sel.innerHTML = segs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      if (segs.includes(prev)) {
+        sel.value = prev;
+      } else {
+        const def = segs.find(s => s.toUpperCase().includes("DUKONG") && s.toUpperCase().includes("MANGGAR")) || segs[0] || "";
+        sel.value = def;
+      }
+      if (SS_INSTANCES["eval-induk"]) SS_INSTANCES["eval-induk"].refresh();
     }
 
     function initAllFilters() {
@@ -1184,7 +1442,12 @@
       fillSelect("rtl-pht", phts, "Semua Penghantar");
       fillSelect("rtl-jenis", RTL_LIST, "Semua Jenis RTL");
 
-      ["ggn-pht", "prot-pht", "rtl-pht"].forEach(enhanceSearchableSelect);
+      // Tab 4 (Evaluasi Kerawanan & 5 Cluster)
+      fillSelect("eval-ultg", ultgs, "Semua ULTG");
+      fillSelect("eval-year", years.map(String), "Semua Tahun (2021–2026)");
+      populateEvalIndukDropdown();
+
+      ["ggn-pht", "prot-pht", "rtl-pht", "eval-induk"].forEach(enhanceSearchableSelect);
 
       // Update global badges
       const installedCnt = TRS_DATA.filter(d => d.p.length > 0).length;
@@ -1195,6 +1458,8 @@
       document.getElementById("pill-badge-prot").textContent = installedCnt + " / " + TRS_DATA.length;
       document.getElementById("badge-nav-rtl").textContent = rawanCnt;
       document.getElementById("pill-badge-rtl").textContent = rawanCnt + " Rawan";
+      document.getElementById("badge-nav-eval").textContent = phts.length + " Seg";
+      document.getElementById("pill-badge-eval").textContent = phts.length + " Segmen";
     }
 
     // =========================================================================
@@ -1817,10 +2082,461 @@
       }).join("");
     }
 
+    // =========================================================================
+    // RENDER TAB 4: EVALUASI KERAWANAN BINATANG PER TOWER & 5 CLUSTER
+    // =========================================================================
+    function normSegEval(s) {
+      let x = String(s || "").toUpperCase().trim()
+        .replace(/^(TRS|SUTT|SUTET)\s*\d+\s*KV\s*/i, "")
+        .replace(/PANGKAL\s*PINANG/g, "PNANG")
+        .replace(/SUNGAI\s*LIAT/g, "SLIAT")
+        .replace(/AIR\s*ANYIR/g, "ANYIR")
+        .replace(/LANDING\s*POINT/g, "LP")
+        .replace(/MENTOK/g, "MUNTOK")
+        .replace(/MNTOK/g, "MUNTOK");
+      const parts = x.split(/[-–]/).map(p => p.replace(/[^A-Z0-9]/g, "")).filter(Boolean);
+      return parts.sort().join("|");
+    }
+
+    function extractTowerNum(t) {
+      const s = String(t || "").toUpperCase();
+      const m1 = s.match(/#\s*0*(\d+)/);
+      if (m1) return parseInt(m1[1], 10);
+      const m2 = s.match(/T\.?\s*0*(\d+)/);
+      if (m2) return parseInt(m2[1], 10);
+      const m3 = s.match(/(\d+)\s*[A-Z]?$/);
+      return m3 ? parseInt(m3[1], 10) : 0;
+    }
+
+    function zoomEvalCluster(clusterName) {
+      const sel = document.getElementById("eval-cluster-select");
+      sel.value = clusterName;
+      renderTab4();
+      document.getElementById("chart-eval-profile").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function renderTab4() {
+      const seg = document.getElementById("eval-induk").value;
+      const yr = document.getElementById("eval-year").value;
+      const clSel = document.getElementById("eval-cluster-select").value;
+      const tFrom = parseInt(document.getElementById("eval-tower-from").value, 10) || null;
+      const tTo = parseInt(document.getElementById("eval-tower-to").value, 10) || null;
+      const q = (document.getElementById("eval-search").value || "").trim().toLowerCase();
+
+      if (!seg) return;
+      const segKey = normSegEval(seg);
+
+      // 1. Ambil seluruh tower segmen ini & urutkan berdasarkan nomor tower
+      const rawTowers = TRS_DATA.filter(d => d.s === seg).map((d, idx) => ({
+        ...d,
+        twrNo: extractTowerNum(d.t) || (idx + 1)
+      })).sort((a, b) => a.twrNo - b.twrNo || a.t.localeCompare(b.t));
+
+      // 2. Korelasi Histori Gangguan Binatang per nomor tower
+      const segGgn = GGN_DATA.filter(g =>
+        normSegEval(g.pht) === segKey &&
+        (yr === "ALL" || String(g.tahun) === yr)
+      );
+      const ggnByTwr = {};
+      segGgn.forEach(g => {
+        const tn = extractTowerNum(g.tower);
+        if (tn > 0) {
+          if (!ggnByTwr[tn]) ggnByTwr[tn] = [];
+          ggnByTwr[tn].push(g);
+        }
+      });
+
+      // 3. Assign 5 sequential clusters (seperti Tab 5 Petir)
+      const nTotal = rawTowers.length;
+      const numClusters = Math.min(5, Math.max(1, nTotal));
+      const baseChunk = Math.floor(nTotal / numClusters);
+      const rem = nTotal % numClusters;
+      const boundaries = [];
+      let cursor = 0;
+      for (let c = 0; c < numClusters; c++) {
+        const sz = baseChunk + (c < rem ? 1 : 0);
+        boundaries.push({ name: `Cluster ${c + 1}`, start: cursor, end: cursor + sz - 1 });
+        cursor += sz;
+      }
+
+      const allEvalRows = rawTowers.map((d, idx) => {
+        const clObj = boundaries.find(b => idx >= b.start && idx <= b.end) || { name: "Cluster 1" };
+        const gList = ggnByTwr[d.twrNo] || [];
+        const gCount = gList.length;
+        const lastG = gList.length ? gList.slice().sort((a, b) => b.tgl.localeCompare(a.tgl))[0] : null;
+        const hasUlar = d.b1 === "ULAR" || d.b2 === "ULAR";
+        const hasKera = d.b1 === "KERA" || d.b2 === "KERA";
+        const hasBurung = d.b1 === "BURUNG" || d.b2 === "BURUNG";
+        const belumPasang = d.p.length === 0;
+
+        let skor = gCount * 35;
+        if (d.r) skor += (hasUlar || hasKera) ? 30 : 20;
+        if (d.r && belumPasang) skor += 25;
+        if (d.b1 && d.b2) skor += 10;
+        skor = Math.min(100, skor);
+
+        let kat = "RENDAH";
+        if (skor >= 65 || gCount >= 2) kat = "KRITIS";
+        else if (skor >= 40 || gCount === 1) kat = "TINGGI";
+        else if (skor >= 20 || d.r) kat = "SEDANG";
+
+        return {
+          ...d,
+          cluster: clObj.name,
+          gCount,
+          gList,
+          lastGgn: lastG ? `${lastG.tgl.slice(0, 10)} (${lastG.jenis_hewan}) — ${lastG.detail || lastG.status}` : "-",
+          hasUlar, hasKera, hasBurung,
+          skor, kat
+        };
+      });
+
+      // 4. Filter view rows (Cluster + Rentang Nomor Tower)
+      const viewRows = allEvalRows.filter(r =>
+        (clSel === "ALL" || r.cluster === clSel) &&
+        (!tFrom || r.twrNo >= tFrom) &&
+        (!tTo || r.twrNo <= tTo)
+      );
+      FILTERED_EVAL = viewRows;
+
+      const totGgnView = viewRows.reduce((a, r) => a + r.gCount, 0);
+      const twrGgnCnt = viewRows.filter(r => r.gCount > 0).length;
+      const rawanView = viewRows.filter(r => r.r);
+      const gapView = rawanView.filter(r => r.p.length === 0);
+      const protView = viewRows.filter(r => r.p.length > 0);
+      const rtlView = viewRows.filter(r => r.rtl.length > 0);
+
+      document.getElementById("eval-filter-badge").textContent =
+        `${seg} • ${clSel === "ALL" ? "5 Cluster Overview" : clSel} • ${yr === "ALL" ? "2021–2026" : yr}`;
+
+      // KPI Cards
+      document.getElementById("eval-kpi-towers").textContent = viewRows.length.toLocaleString("id-ID");
+      document.getElementById("eval-kpi-towers-sub").textContent = viewRows.length
+        ? `#${String(viewRows[0].twrNo).padStart(4, "0")} s/d #${String(viewRows[viewRows.length - 1].twrNo).padStart(4, "0")}` : "-";
+      document.getElementById("eval-kpi-ggn").textContent = totGgnView.toLocaleString("id-ID");
+      document.getElementById("eval-kpi-ggn-sub").textContent = `${twrGgnCnt} Tower terdampak (Total segmen: ${segGgn.length})`;
+      document.getElementById("eval-kpi-rawan").textContent = rawanView.length.toLocaleString("id-ID");
+      document.getElementById("eval-kpi-rawan-sub").textContent = `${viewRows.length ? (rawanView.length / viewRows.length * 100).toFixed(1) : 0}% dari tower segmen`;
+      document.getElementById("eval-kpi-gap").textContent = gapView.length.toLocaleString("id-ID");
+      document.getElementById("eval-kpi-gap-sub").textContent = `${rawanView.length ? (gapView.length / rawanView.length * 100).toFixed(1) : 0}% dari titik rawan`;
+      document.getElementById("eval-kpi-prot").textContent = protView.length.toLocaleString("id-ID");
+      document.getElementById("eval-kpi-prot-sub").textContent = `${viewRows.length ? (protView.length / viewRows.length * 100).toFixed(1) : 0}% cakupan segmen`;
+      document.getElementById("eval-kpi-rtl").textContent = rtlView.length.toLocaleString("id-ID");
+      document.getElementById("eval-kpi-rtl-sub").textContent = `${viewRows.length ? (rtlView.length / viewRows.length * 100).toFixed(1) : 0}% masuk rencana RTL`;
+
+      // Category pills
+      const katCounts = { KRITIS: 0, TINGGI: 0, SEDANG: 0, RENDAH: 0 };
+      viewRows.forEach(r => katCounts[r.kat]++);
+      document.getElementById("eval-kat-pills").innerHTML = `
+        <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-bold">KRITIS: ${katCounts.KRITIS}</span>
+        <span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 font-bold">TINGGI: ${katCounts.TINGGI}</span>
+        <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-bold">SEDANG: ${katCounts.SEDANG}</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">RENDAH: ${katCounts.RENDAH}</span>
+      `;
+
+      // 5. GRAFIK PROFIL PER TOWER + GARIS DELINEASI 5 CLUSTER
+      const labels = viewRows.map(r => `#${r.twrNo}`);
+      const maxG = Math.max(...viewRows.map(r => r.gCount), 3);
+
+      // Cluster boundary pixel indices (only when showing ALL clusters without tower cut)
+      const clusterDividers = [];
+      if (clSel === "ALL" && !tFrom && !tTo && numClusters > 1) {
+        boundaries.forEach((b, idx) => {
+          clusterDividers.push({ name: b.name, start: b.start, end: b.end, showLine: idx > 0 });
+        });
+      }
+      const clusterDividerPlugin = {
+        id: "clusterDividerPlugin",
+        afterDatasetsDraw(chart) {
+          if (!clusterDividers.length) return;
+          const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+          const isPln = document.body.classList.contains("theme-pln");
+          ctx.save();
+          clusterDividers.forEach(cd => {
+            if (cd.showLine) {
+              const xPos = x.getPixelForValue(cd.start) - (x.getPixelForValue(cd.start) - x.getPixelForValue(cd.start - 1)) / 2;
+              ctx.beginPath();
+              ctx.setLineDash([5, 5]);
+              ctx.strokeStyle = isPln ? "rgba(0, 82, 155, 0.45)" : "rgba(251, 191, 36, 0.45)";
+              ctx.lineWidth = 1.5;
+              ctx.moveTo(xPos, top);
+              ctx.lineTo(xPos, bottom);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+            const midIdx = Math.floor((cd.start + cd.end) / 2);
+            const midX = x.getPixelForValue(midIdx);
+            ctx.font = "bold 11px Inter, sans-serif";
+            ctx.fillStyle = isPln ? "#00529b" : "#fbbf24";
+            ctx.textAlign = "center";
+            ctx.fillText(cd.name, midX, top + 14);
+          });
+          ctx.restore();
+        }
+      };
+
+      const ptRadius = viewRows.length > 150 ? 3.5 : 5.5;
+      destroyChart("evalProfile");
+      CHARTS.evalProfile = new Chart(document.getElementById("chart-eval-profile"), {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: "bar",
+              label: "Histori Gangguan Binatang (Kali)",
+              data: viewRows.map(r => r.gCount),
+              backgroundColor: "#be123c",
+              borderRadius: 3,
+              yAxisID: "y",
+              order: 2,
+              datalabels: {
+                display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0 && viewRows.length <= 120,
+                anchor: "end", align: "top", offset: 1,
+                color: "#be123c", font: { size: 9, weight: "bold" }
+              }
+            },
+            {
+              type: "line",
+              label: "Rawan ULAR",
+              data: viewRows.map(r => r.hasUlar ? 4 : null),
+              showLine: false,
+              pointStyle: "rectRot",
+              pointRadius: ptRadius + 1,
+              backgroundColor: "#e11d48",
+              borderColor: "#881337",
+              yAxisID: "y1",
+              order: 1,
+              datalabels: { display: false }
+            },
+            {
+              type: "line",
+              label: "Rawan KERA",
+              data: viewRows.map(r => r.hasKera ? 3 : null),
+              showLine: false,
+              pointStyle: "triangle",
+              pointRadius: ptRadius + 1,
+              backgroundColor: "#f59e0b",
+              borderColor: "#92400e",
+              yAxisID: "y1",
+              order: 1,
+              datalabels: { display: false }
+            },
+            {
+              type: "line",
+              label: "Rawan BURUNG",
+              data: viewRows.map(r => r.hasBurung ? 2 : null),
+              showLine: false,
+              pointStyle: "circle",
+              pointRadius: ptRadius,
+              backgroundColor: "#0ea5e9",
+              borderColor: "#0369a1",
+              yAxisID: "y1",
+              order: 1,
+              datalabels: { display: false }
+            },
+            {
+              type: "line",
+              label: "Proteksi Terpasang",
+              data: viewRows.map(r => r.p.length > 0 ? 1 : null),
+              showLine: false,
+              pointStyle: "circle",
+              pointRadius: Math.max(2.5, ptRadius - 0.5),
+              backgroundColor: "#10b981",
+              borderColor: "#047857",
+              yAxisID: "y1",
+              order: 1,
+              datalabels: { display: false }
+            }
+          ]
+        },
+        plugins: [clusterDividerPlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { usePointStyle: true, boxWidth: 10, font: { size: 11, weight: "bold" } } },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const r = viewRows[items[0].dataIndex];
+                  return `${r.t} (${r.cluster})`;
+                },
+                afterBody: (items) => {
+                  const r = viewRows[items[0].dataIndex];
+                  return [
+                    `Rawan Hewan : ${r.k || "Non Rawan"}`,
+                    `Proteksi    : ${r.p.length ? r.p.join(", ") : "Belum Terpasang"}`,
+                    `Rencana RTL : ${r.rtl.length ? r.rtl.join(", ") : "-"}`,
+                    `Kategori    : ${r.kat} (Skor ${r.skor})`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                maxTicksLimit: viewRows.length > 100 ? 28 : 45,
+                font: { size: 10, weight: "bold" }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: Math.max(5, Math.ceil(maxG * 1.35)),
+              ticks: { stepSize: 1 },
+              title: { display: true, text: "Histori Gangguan Binatang (Kali)" }
+            },
+            y1: {
+              position: "right",
+              min: 0,
+              max: 4.8,
+              grid: { drawOnChartArea: false },
+              ticks: {
+                stepSize: 1,
+                callback: (v) => ({ 1: "Terpasang", 2: "Burung", 3: "Kera", 4: "Ular" }[v] || "")
+              },
+              title: { display: true, text: "Status Kerawanan & Proteksi" }
+            }
+          }
+        }
+      });
+
+      // 6. MATRIKS 5 CLUSTER (DIURUTKAN DARI GANGGUAN & KERAWANAN TERTINGGI)
+      const totSegGgn = allEvalRows.reduce((a, r) => a + r.gCount, 0) || 1;
+      const clusters = boundaries.map(b => {
+        const sub = allEvalRows.slice(b.start, b.end + 1);
+        const gSum = sub.reduce((a, r) => a + r.gCount, 0);
+        const rwn = sub.filter(r => r.r);
+        const gap = rwn.filter(r => r.p.length === 0);
+        const prt = sub.filter(r => r.p.length > 0);
+        const rtl = sub.filter(r => r.rtl.length > 0);
+        const aCnt = { ULAR: 0, KERA: 0, BURUNG: 0 };
+        rwn.forEach(r => { if (r.hasUlar) aCnt.ULAR++; if (r.hasKera) aCnt.KERA++; if (r.hasBurung) aCnt.BURUNG++; });
+        const dom = Object.entries(aCnt).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).map(x => `${x[0]} (${x[1]})`).join(", ") || "-";
+        let cKat = "RENDAH";
+        if (gSum >= 10 || gap.length >= 15) cKat = "KRITIS";
+        else if (gSum >= 4 || gap.length >= 6 || rwn.length >= 30) cKat = "TINGGI";
+        else if (gSum >= 1 || rwn.length >= 1) cKat = "SEDANG";
+        return {
+          name: b.name,
+          range: sub.length ? `#${String(sub[0].twrNo).padStart(4, "0")} – #${String(sub[sub.length - 1].twrNo).padStart(4, "0")}` : "-",
+          count: sub.length,
+          gSum,
+          pct: +(gSum / totSegGgn * 100).toFixed(1),
+          rwnCount: rwn.length,
+          dom,
+          prtCount: prt.length,
+          gapCount: gap.length,
+          rtlCount: rtl.length,
+          cKat
+        };
+      }).sort((a, b) => b.gSum - a.gSum || b.gapCount - a.gapCount || b.rwnCount - a.rwnCount);
+
+      const katBadge = (k) => {
+        const map = {
+          KRITIS: "bg-rose-500/20 text-rose-400",
+          TINGGI: "bg-orange-500/20 text-orange-400",
+          SEDANG: "bg-amber-500/20 text-amber-400",
+          RENDAH: "bg-emerald-500/20 text-emerald-400"
+        };
+        return `<span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${map[k] || ''}">${k}</span>`;
+      };
+
+      document.getElementById("eval-cluster-tbody").innerHTML = clusters.map(c => `
+        <tr class="${clSel === c.name ? 'bg-orange-500/10 font-semibold' : ''}">
+          <td class="py-2.5 px-3 font-extrabold">${esc(c.name)}</td>
+          <td class="py-2.5 px-3 font-mono whitespace-nowrap">${esc(c.range)}</td>
+          <td class="py-2.5 px-3 text-right">${c.count}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-rose-400">${c.gSum}</td>
+          <td class="py-2.5 px-3 text-right">${allEvalRows.reduce((a, r) => a + r.gCount, 0) ? c.pct + "%" : "0%"}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-amber-400">${c.rwnCount}</td>
+          <td class="py-2.5 px-3">${esc(c.dom)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-emerald-400">${c.prtCount}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-orange-400">${c.gapCount}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-sky-400">${c.rtlCount}</td>
+          <td class="py-2.5 px-3">${katBadge(c.cKat)}</td>
+          <td class="py-2.5 px-3 text-center">
+            <button onclick="zoomEvalCluster('${c.name}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 hover:bg-sky-500 text-white transition">🔍 Zoom</button>
+          </td>
+        </tr>
+      `).join("");
+
+      const allGgnSum = allEvalRows.reduce((a, r) => a + r.gCount, 0);
+      const allRwnSum = allEvalRows.filter(r => r.r).length;
+      const allPrtSum = allEvalRows.filter(r => r.p.length > 0).length;
+      const allGapSum = allEvalRows.filter(r => r.r && r.p.length === 0).length;
+      const allRtlSum = allEvalRows.filter(r => r.rtl.length > 0).length;
+      document.getElementById("eval-cluster-tfoot").innerHTML = `
+        <tr>
+          <td class="py-2.5 px-3" colspan="2">TOTAL SEGMEN (${esc(seg)})</td>
+          <td class="py-2.5 px-3 text-right">${allEvalRows.length}</td>
+          <td class="py-2.5 px-3 text-right text-rose-400">${allGgnSum}</td>
+          <td class="py-2.5 px-3 text-right">100%</td>
+          <td class="py-2.5 px-3 text-right text-amber-400">${allRwnSum}</td>
+          <td class="py-2.5 px-3">-</td>
+          <td class="py-2.5 px-3 text-right text-emerald-400">${allPrtSum}</td>
+          <td class="py-2.5 px-3 text-right text-orange-400">${allGapSum}</td>
+          <td class="py-2.5 px-3 text-right text-sky-400">${allRtlSum}</td>
+          <td class="py-2.5 px-3"></td>
+          <td class="py-2.5 px-3 text-center">
+            <button onclick="zoomEvalCluster('ALL')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-white">Reset</button>
+          </td>
+        </tr>
+      `;
+
+      // 7. KESIMPULAN OTOMATIS WHATSAPP
+      const topHotspots = viewRows.filter(r => r.gCount > 0).sort((a, b) => b.gCount - a.gCount || b.skor - a.skor).slice(0, 8);
+      const hotspotLines = topHotspots.length
+        ? topHotspots.map((r, i) => `${i + 1}. #${String(r.twrNo).padStart(4, "0")} (${r.cluster}): *${r.gCount}x ggn* | Rawan: ${r.k || "-"} | Proteksi: ${r.p.length ? r.p.join("+") : "Belum"}`).join("\n")
+        : "- Tidak ada histori gangguan pada rentang ini.";
+      const topCl = clusters[0];
+      const waText = [
+        `*EVALUASI KERAWANAN BINATANG PER TOWER & 5 CLUSTER*`,
+        `*PT PLN (Persero) UPT Palembang & Babel*`,
+        ``,
+        `• Penghantar: *${seg}*`,
+        `• Cakupan: *${clSel === "ALL" ? "5 Cluster Overview" : clSel}* (${viewRows.length} tower) | Periode: *${yr === "ALL" ? "2021–2026" : yr}*`,
+        `• Histori Gangguan Binatang: *${totGgnView} kali* (${twrGgnCnt} tower terdampak)`,
+        `• Tower Rawan Hewan: *${rawanView.length} tower* (Gap Belum Pasang: *${gapView.length} tower*)`,
+        `• Proteksi Terpasang: *${protView.length} tower* | Rencana RTL: *${rtlView.length} tower*`,
+        topCl ? `• Cluster Paling Kritis: *${topCl.name}* (${topCl.range}) — *${topCl.gSum}x gangguan*, ${topCl.rwnCount} rawan (${topCl.dom}), ${topCl.gapCount} gap belum pasang` : "",
+        ``,
+        `*Top Hotspot Tower Gangguan Binatang:*`,
+        hotspotLines
+      ].filter(x => x !== "").join("\n");
+      document.getElementById("eval-wa-summary").value = waText;
+      document.getElementById("btn-eval-wa-open").href = "https://wa.me/?text=" + encodeURIComponent(waText);
+
+      // 8. TABEL EVALUASI PER TOWER
+      const tblRows = viewRows.filter(r =>
+        !q || `${r.twrNo} ${r.cluster} ${r.t} ${r.k} ${r.kat} ${r.p.join(" ")} ${r.rtl.join(" ")} ${r.lastGgn}`.toLowerCase().includes(q)
+      ).sort((a, b) => b.skor - a.skor || b.gCount - a.gCount || a.twrNo - b.twrNo);
+
+      document.getElementById("eval-table-badge").textContent = `${tblRows.length} tower`;
+      document.getElementById("eval-tbody").innerHTML = tblRows.slice(0, 400).map(r => {
+        const pTags = r.p.length ? r.p.map(x => `<span class="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">${esc(x)}</span>`).join("") : "-";
+        const rTags = r.rtl.length ? r.rtl.map(x => `<span class="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold text-[10px]">${esc(x)}</span>`).join("") : "-";
+        return `<tr>
+          <td class="py-2 px-3 font-mono font-bold">#${String(r.twrNo).padStart(4, "0")}</td>
+          <td class="py-2 px-3 whitespace-nowrap font-semibold">${esc(r.cluster)}</td>
+          <td class="py-2 px-3 font-mono whitespace-nowrap">${esc(r.t)}</td>
+          <td class="py-2 px-3 font-bold text-amber-400 whitespace-nowrap">${esc(r.k || "-")}</td>
+          <td class="py-2 px-3 text-right font-extrabold ${r.gCount > 0 ? 'text-rose-400' : 'text-slate-400'}">${r.gCount}</td>
+          <td class="py-2 px-3 max-w-xs truncate" title="${esc(r.lastGgn)}">${esc(r.lastGgn)}</td>
+          <td class="py-2 px-3">${pTags}</td>
+          <td class="py-2 px-3">${rTags}</td>
+          <td class="py-2 px-3 text-right font-bold">${r.skor}</td>
+          <td class="py-2 px-3 whitespace-nowrap">${katBadge(r.kat)}</td>
+        </tr>`;
+      }).join("");
+    }
+
     function renderAllViews() {
       if (ACTIVE_VIEW === "ggn") renderTab1();
       else if (ACTIVE_VIEW === "prot") renderTab2();
-      else renderTab3();
+      else if (ACTIVE_VIEW === "rtl") renderTab3();
+      else renderTab4();
     }
 
     // EXPORT CSV
@@ -1834,10 +2550,14 @@
         fname = "proteksi_anti_binatang.csv";
         headers = ["ULTG", "Penghantar", "Tower", "Status", "Proteksi Terpasang", "Tanggal"];
         lines = FILTERED_PROT.map(r => [r.u, r.s, r.t, r.p.length ? "TERPASANG" : "BELUM", r.p.join(" - "), r.d]);
-      } else {
+      } else if (ACTIVE_VIEW === "rtl") {
         fname = "kerawanan_dan_rtl_binatang.csv";
         headers = ["ULTG", "Penghantar", "Tower", "Kerawanan Hewan", "Proteksi Terpasang", "Rencana Tindak Lanjut (RTL)"];
         lines = FILTERED_RTL.map(r => [r.u, r.s, r.t, r.k, r.p.join(" - "), r.rtl.join(" - ")]);
+      } else {
+        fname = "evaluasi_cluster_kerawanan_binatang.csv";
+        headers = ["No Tower", "Cluster", "ULTG", "Penghantar", "Nama Tower", "Rawan Hewan", "Histori Gangguan", "Gangguan Terakhir", "Proteksi Terpasang", "Rencana RTL", "Skor", "Kategori"];
+        lines = FILTERED_EVAL.map(r => [r.twrNo, r.cluster, r.u, r.s, r.t, r.k || "-", r.gCount, r.lastGgn, r.p.join(" - "), r.rtl.join(" - "), r.skor, r.kat]);
       }
       const csv = [headers, ...lines].map(row => row.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
@@ -1911,6 +2631,38 @@
       });
       document.getElementById("rtl-search").value = "";
       renderTab3();
+    };
+
+    // TAB 4 EVENT BINDINGS
+    document.getElementById("eval-ultg").addEventListener("change", () => {
+      populateEvalIndukDropdown();
+      document.getElementById("eval-cluster-select").value = "ALL";
+      renderTab4();
+    });
+    ["eval-induk", "eval-year", "eval-cluster-select"].forEach(id =>
+      document.getElementById(id).addEventListener("change", () => {
+        if (id === "eval-induk") document.getElementById("eval-cluster-select").value = "ALL";
+        renderTab4();
+      })
+    );
+    ["eval-tower-from", "eval-tower-to", "eval-search"].forEach(id =>
+      document.getElementById(id).addEventListener("input", renderTab4)
+    );
+    document.getElementById("btn-reset-eval").onclick = () => {
+      document.getElementById("eval-ultg").value = "ALL";
+      document.getElementById("eval-year").value = "ALL";
+      document.getElementById("eval-cluster-select").value = "ALL";
+      document.getElementById("eval-tower-from").value = "";
+      document.getElementById("eval-tower-to").value = "";
+      document.getElementById("eval-search").value = "";
+      populateEvalIndukDropdown();
+      renderTab4();
+    };
+    document.getElementById("btn-export-eval-csv").onclick = () => {
+      const prev = ACTIVE_VIEW; ACTIVE_VIEW = "eval"; exportActiveCSV(); ACTIVE_VIEW = prev;
+    };
+    document.getElementById("btn-eval-wa-copy").onclick = () => {
+      copyWaText(document.getElementById("eval-wa-summary").value);
     };
 
     // HEADER CONTROLS
