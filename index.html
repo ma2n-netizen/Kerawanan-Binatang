@@ -527,7 +527,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-800">
         <div class="flex items-center gap-2">
           <span class="text-emerald-400 text-base">🛡️</span>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Filter Proteksi Anti Binatang Terpasang (6 ULTG • 11 Jenis Alat)</h2>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Filter Proteksi Anti Binatang Terpasang (6 ULTG • 12 Jenis Alat)</h2>
         </div>
         <div class="flex items-center gap-2">
           <button id="btn-prot-wa" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
@@ -630,7 +630,7 @@
       <div class="glass-card rounded-2xl p-5 shadow-xl">
         <div class="pb-3 mb-4 border-b border-slate-800">
           <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-sky-500 text-white">GRAFIK 2</span>
-          <h3 class="text-sm font-extrabold text-white mt-1">Rekap 11 Jenis Anti Binatang Terpasang (Urut Terbanyak)</h3>
+          <h3 class="text-sm font-extrabold text-white mt-1">Rekap 12 Jenis Anti Binatang Terpasang (Urut Terbanyak)</h3>
         </div>
         <div class="h-[320px]"><canvas id="chart-prot-types"></canvas></div>
       </div>
@@ -1104,7 +1104,7 @@
     const TRS_SHEET_URL = "https://docs.google.com/spreadsheets/d/1t2HNEmDojjneNbVspfqqjH3TqGk-Xqdq4imiZTBoGGY/edit?gid=604291808#gid=604291808";
 
     const BULAN_NAMES = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-    const PROT_LIST = ["TOP SKOR", "JARING", "BOLUVES", "PANTOM / PANTOLA", "ASB", "KAWAT SILET", "PELAKOR", "TOGAR ABES", "DURIAN", "IRONMAN", "PEMVES"];
+    const PROT_LIST = ["TOP SKOR", "JARING", "BOLUVES", "PANTOM / PANTOLA", "ASB", "KAWAT SILET", "PELAKOR", "TOGAR ABES", "DURIAN", "SATHURNUS", "IRONMAN", "PEMVES"];
     const RTL_LIST = ["JARING", "PANTOM / PANTOLA", "PEMBERSIHAN TAPAK TOWER", "TOP SKOR", "BOLUVES", "KAWAT SILET", "TOGAR ABES", "PEMVES", "PELAKOR", "IRON MAN", "ASB"];
 
     let ACTIVE_VIEW = "ggn";
@@ -1227,46 +1227,58 @@
             indikasi, detail, jenis_hewan: detectAnimal(detail, indikasi)
           });
         }
-        // Parse TRS_PLM
+        // Parse TRS_PLM (Dynamic header detection — immune to future column insertions!)
         const trRows = parseCSV(t2);
+        const hdr1 = (trRows[0] || []).map(x => String(x || "").trim().toUpperCase());
         const hdr2 = (trRows[1] || []).map(x => String(x || "").trim().toUpperCase());
-        const hasPantom = hdr2.length > 26 && hdr2[26].includes("PANTOM");
-        const off = hasPantom ? 6 : 0;
-        const protSpecs = [
-          ["TOP SKOR", [4, 6], [5, 7]], ["IRONMAN", [8, 10], [9, 11]], ["BOLUVES", [12], [13]],
-          ["JARING", [14], [15]], ["PELAKOR", [16], [17]], ["KAWAT SILET", [18], [19]],
-          ["ASB", [20], [21]], ["PEMVES", [22], [23]], ["TOGAR ABES", [24], [25]],
-          ["PANTOM / PANTOLA", [26], [27]], ["DURIAN", [28], [29]]
-        ];
-        const rtlSpecs = [
-          ["PEMBERSIHAN TAPAK TOWER", 49], ["BOLUVES", 50], ["JARING", 51], ["PEMVES", 52],
-          ["PELAKOR", 53], ["TOP SKOR", 54], ["IRON MAN", 55], ["KAWAT SILET", 56],
-          ["ASB", 57], ["TOGAR ABES", 58], ["PANTOM / PANTOLA", 59]
-        ];
+        let rekapStart = hdr2.findIndex((h, idx) => idx >= 4 && h === "TOP SKOR");
+        if (rekapStart < 0) rekapStart = 30;
+        const protSpecs = [];
+        let ci = 4;
+        while (ci < rekapStart) {
+          const n1 = hdr1[ci] || "", n2 = hdr2[ci] || "";
+          const pname = (n1 === "KAWAR SILET" || n2 === "KAWAT SILET") ? "KAWAT SILET" : (n1 || n2);
+          if (!pname || pname === "TANGGAL") { ci++; continue; }
+          if (n2 === "LINE 1" && ci + 2 < rekapStart && hdr2[ci + 2] === "LINE 2") {
+            protSpecs.push([pname, [ci, ci + 2], [ci + 1, ci + 3]]);
+            ci += 4;
+          } else {
+            const dCols = (ci + 1 < rekapStart && hdr2[ci + 1] === "TANGGAL") ? [ci + 1] : [];
+            protSpecs.push([pname, [ci], dCols]);
+            ci += dCols.length ? 2 : 1;
+          }
+        }
+        const b1Col = hdr2.findIndex(h => h === "BINATANG 1");
+        const b2Col = hdr2.findIndex(h => h === "BINATANG 2");
+        const kerCol = hdr2.findIndex(h => h === "KERAWANAN");
+        const evalCol = hdr1.findIndex(h => h.includes("EVALUASI KESESUAIAN"));
+        const rtlStart = hdr2.findIndex(h => h.includes("PEMBERSIHAN TAPAK"));
+        const rtlSpecs = [];
+        if (rtlStart >= 0) {
+          for (let i = rtlStart; i < hdr2.length; i++) {
+            const h = hdr2[i];
+            if (!h || h.includes("KET KERAWANAN")) break;
+            rtlSpecs.push([h, i]);
+          }
+        }
         const tOut = [];
         for (let i = 3; i < trRows.length; i++) {
           const r = trRows[i];
-          if (!r || r.length < 35 || !(r[3] || "").trim()) continue;
-          const isT = idx => idx < r.length && String(r[idx] || "").trim().toUpperCase() === "TRUE";
-          const val = idx => idx < r.length ? String(r[idx] || "").trim() : "";
+          if (!r || r.length < 10 || !(r[3] || "").trim()) continue;
+          const isT = idx => idx >= 0 && idx < r.length && String(r[idx] || "").trim().toUpperCase() === "TRUE";
+          const val = idx => (idx >= 0 && idx < r.length) ? String(r[idx] || "").trim() : "";
           const p = [], dts = [];
           for (const [nm, bCols, dCols] of protSpecs) {
-            if (!hasPantom && (nm === "PANTOM / PANTOLA" || nm === "DURIAN")) continue;
             if (bCols.some(isT)) {
               p.push(nm);
               const ds = dCols.map(val).filter(Boolean);
               if (ds.length) dts.push(`${nm}: ${ds[0]}`);
             }
           }
-          const b1 = val(37 + off), b2 = val(38 + off);
-          const k = val(39 + off) || (b1 && b2 ? `${b1}, ${b2}` : (b1 || b2));
-          const rtl = [];
-          for (const [rnm, rcol] of rtlSpecs) {
-            const cIdx = hasPantom ? rcol : (rcol - 6);
-            if (!hasPantom && rnm === "PANTOM / PANTOLA") continue;
-            if (isT(cIdx)) rtl.push(rnm);
-          }
-          tOut.push({ u: val(1), s: val(2), t: val(3), p, d: dts.join("; "), r: Boolean(b1 || b2), b1, b2, k, ev: val(40 + off), rtl });
+          const b1 = val(b1Col), b2 = val(b2Col);
+          const k = val(kerCol) || (b1 && b2 ? `${b1}, ${b2}` : (b1 || b2));
+          const rtl = rtlSpecs.filter(([, rcol]) => isT(rcol)).map(([rnm]) => rnm);
+          tOut.push({ u: val(1), s: val(2), t: val(3), p, d: dts.join("; "), r: Boolean(b1 || b2), b1, b2, k, ev: val(evalCol), rtl });
         }
         GGN_DATA = gOut;
         TRS_DATA = tOut;
