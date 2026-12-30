@@ -539,7 +539,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">🏢 ULTG</label>
           <select id="prot-ultg" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold">
@@ -559,11 +559,20 @@
           </select>
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">📌 Status Pemasangan</label>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">📌 Status</label>
           <select id="prot-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
             <option value="ALL">Semua Tower</option>
             <option value="TERPASANG">Sudah Terpasang</option>
             <option value="BELUM">Belum Terpasang</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">🔌 Detail Line (L1/L2)</label>
+          <select id="prot-line" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+            <option value="ALL">Semua Line</option>
+            <option value="L1_L2">Line 1 &amp; 2 (Lengkap)</option>
+            <option value="L1_ONLY">Line 1 Saja</option>
+            <option value="L2_ONLY">Line 2 Saja</option>
           </select>
         </div>
         <div>
@@ -660,6 +669,18 @@
       </div>
     </section>
 
+    <!-- GRAFIK 5: DETAIL PEMASANGAN PER LINE (LINE 1 & 2 vs LINE 1 SAJA vs LINE 2 SAJA) -->
+    <section class="glass-card rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+        <div>
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded bg-sky-600 text-white">GRAFIK 5 • DETAIL LINE 1 &amp; LINE 2</span>
+          <h3 class="text-sm font-extrabold text-white mt-1">Detail Pemasangan Berbasis Line (TOP SKOR &amp; IRONMAN: Line 1 &amp; 2 vs Line 1 Saja vs Line 2 Saja per ULTG)</h3>
+        </div>
+        <div id="prot-line-summary-pills" class="flex flex-wrap items-center gap-2 text-xs"></div>
+      </div>
+      <div class="h-[290px]"><canvas id="chart-prot-line-detail"></canvas></div>
+    </section>
+
     <!-- TABEL TAB 2 -->
     <section class="glass-card rounded-2xl p-5 shadow-xl">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
@@ -678,6 +699,7 @@
               <th class="px-3 py-2.5 font-bold">Tower</th>
               <th class="px-3 py-2.5 font-bold">Status</th>
               <th class="px-3 py-2.5 font-bold">Proteksi Terpasang</th>
+              <th class="px-3 py-2.5 font-bold">Detail Line (L1 / L2)</th>
               <th class="px-3 py-2.5 font-bold">Tanggal Pemasangan</th>
             </tr>
           </thead>
@@ -1267,9 +1289,22 @@
           if (!r || r.length < 10 || !(r[3] || "").trim()) continue;
           const isT = idx => idx >= 0 && idx < r.length && String(r[idx] || "").trim().toUpperCase() === "TRUE";
           const val = idx => (idx >= 0 && idx < r.length) ? String(r[idx] || "").trim() : "";
-          const p = [], dts = [];
+          const p = [], dts = [], ld = {};
           for (const [nm, bCols, dCols] of protSpecs) {
-            if (bCols.some(isT)) {
+            if (bCols.length === 2) {
+              const l1 = isT(bCols[0]), l2 = isT(bCols[1]);
+              if (l1 || l2) {
+                p.push(nm);
+                ld[nm] = (l1 && l2) ? "Line 1 & 2" : (l1 ? "Line 1" : "Line 2");
+                const d1 = dCols[0] !== undefined ? val(dCols[0]) : "";
+                const d2 = dCols[1] !== undefined ? val(dCols[1]) : "";
+                if (l1 && l2) {
+                  if (d1 && d2 && d1 !== d2) dts.push(`${nm} (L1: ${d1}, L2: ${d2})`);
+                  else if (d1 || d2) dts.push(`${nm} (L1&L2: ${d1 || d2})`);
+                } else if (l1 && d1) dts.push(`${nm} (L1: ${d1})`);
+                else if (l2 && d2) dts.push(`${nm} (L2: ${d2})`);
+              }
+            } else if (bCols.some(isT)) {
               p.push(nm);
               const ds = dCols.map(val).filter(Boolean);
               if (ds.length) dts.push(`${nm}: ${ds[0]}`);
@@ -1278,7 +1313,7 @@
           const b1 = val(b1Col), b2 = val(b2Col);
           const k = val(kerCol) || (b1 && b2 ? `${b1}, ${b2}` : (b1 || b2));
           const rtl = rtlSpecs.filter(([, rcol]) => isT(rcol)).map(([rnm]) => rnm);
-          tOut.push({ u: val(1), s: val(2), t: val(3), p, d: dts.join("; "), r: Boolean(b1 || b2), b1, b2, k, ev: val(evalCol), rtl });
+          tOut.push({ u: val(1), s: val(2), t: val(3), p, ld, d: dts.join("; "), r: Boolean(b1 || b2), b1, b2, k, ev: val(evalCol), rtl });
         }
         GGN_DATA = gOut;
         TRS_DATA = tOut;
@@ -1794,20 +1829,36 @@
     // =========================================================================
     // RENDER TAB 2: PROTEKSI ANTI BINATANG TERPASANG
     // =========================================================================
+    function formatLineDetailText(r) {
+      const ld = r.ld || {};
+      const entries = Object.entries(ld);
+      if (!entries.length) return "-";
+      return entries.map(([k, v]) => `${k}: ${v}`).join(" | ");
+    }
+
     function renderTab2() {
       const ul = document.getElementById("prot-ultg").value;
       const ph = document.getElementById("prot-pht").value;
       const jn = document.getElementById("prot-jenis").value;
       const st = document.getElementById("prot-status").value;
+      const ln = document.getElementById("prot-line").value;
       const q = (document.getElementById("prot-search").value || "").trim().toLowerCase();
 
-      const rows = TRS_DATA.filter(d =>
-        (ul === "ALL" || d.u === ul) &&
-        (ph === "ALL" || d.s === ph) &&
-        (jn === "ALL" || d.p.includes(jn)) &&
-        (st === "ALL" || (st === "TERPASANG" ? d.p.length > 0 : d.p.length === 0)) &&
-        (!q || `${d.t} ${d.s} ${d.u} ${d.p.join(" ")}`.toLowerCase().includes(q))
-      );
+      const rows = TRS_DATA.filter(d => {
+        if (ul !== "ALL" && d.u !== ul) return false;
+        if (ph !== "ALL" && d.s !== ph) return false;
+        if (jn !== "ALL" && !d.p.includes(jn)) return false;
+        if (st === "TERPASANG" && d.p.length === 0) return false;
+        if (st === "BELUM" && d.p.length > 0) return false;
+        if (ln !== "ALL") {
+          const vals = Object.values(d.ld || {});
+          if (ln === "L1_L2" && !vals.includes("Line 1 & 2")) return false;
+          if (ln === "L1_ONLY" && !vals.includes("Line 1")) return false;
+          if (ln === "L2_ONLY" && !vals.includes("Line 2")) return false;
+        }
+        if (q && !`${d.t} ${d.s} ${d.u} ${d.p.join(" ")} ${formatLineDetailText(d)}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
       FILTERED_PROT = rows;
 
       const installed = rows.filter(d => d.p.length > 0);
@@ -1925,6 +1976,52 @@
         }
       });
 
+      // GRAFIK 5: DETAIL PEMASANGAN PER LINE (LINE 1 & 2 vs LINE 1 SAJA vs LINE 2 SAJA)
+      const countLineMode = (arr, mode) => arr.filter(r => Object.values(r.ld || {}).includes(mode)).length;
+      const totL12 = countLineMode(rows, "Line 1 & 2");
+      const totL1 = countLineMode(rows, "Line 1");
+      const totL2 = countLineMode(rows, "Line 2");
+      document.getElementById("prot-line-summary-pills").innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">Line 1 &amp; 2: ${totL12}</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-400 font-bold">Line 1 Saja: ${totL1}</span>
+        <span class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-400 font-bold">Line 2 Saja: ${totL2}</span>
+      `;
+      destroyChart("protLineDetail");
+      CHARTS.protLineDetail = new Chart(document.getElementById("chart-prot-line-detail"), {
+        type: "bar",
+        data: {
+          labels: ultgs,
+          datasets: [
+            {
+              label: "Line 1 & 2 (Lengkap)",
+              data: ultgs.map(u => countLineMode(rows.filter(r => r.u === u), "Line 1 & 2")),
+              backgroundColor: "#10b981",
+              stack: "ln",
+              datalabels: { color: "#fff", font: { size: 10, weight: "bold" }, formatter: v => v > 0 ? v : "" }
+            },
+            {
+              label: "Line 1 Saja",
+              data: ultgs.map(u => countLineMode(rows.filter(r => r.u === u), "Line 1")),
+              backgroundColor: "#f59e0b",
+              stack: "ln",
+              datalabels: { color: "#fff", font: { size: 10, weight: "bold" }, formatter: v => v > 0 ? v : "" }
+            },
+            {
+              label: "Line 2 Saja",
+              data: ultgs.map(u => countLineMode(rows.filter(r => r.u === u), "Line 2")),
+              backgroundColor: "#f43f5e",
+              stack: "ln",
+              datalabels: { color: "#fff", font: { size: 10, weight: "bold" }, formatter: v => v > 0 ? v : "" }
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11, weight: "bold" } } } },
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, title: { display: true, text: "Jumlah Tower" } } }
+        }
+      });
+
       // TABLE TAB 2 (show up to 400 rows, installed first)
       const sortedRows = [...rows].sort((a, b) => b.p.length - a.p.length);
       document.getElementById("prot-table-info").textContent = `Menampilkan ${Math.min(400, sortedRows.length)} dari ${sortedRows.length.toLocaleString("id-ID")} tower`;
@@ -1932,7 +2029,20 @@
         const badge = r.p.length > 0
           ? '<span class="px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-400">TERPASANG</span>'
           : '<span class="px-2 py-0.5 rounded-full font-bold bg-slate-500/20 text-slate-400">BELUM</span>';
-        const tags = r.p.length ? r.p.map(x => `<span class="inline-block mr-1 mb-0.5 px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold text-[10px]">${esc(x)}</span>`).join("") : "-";
+        const ld = r.ld || {};
+        const tags = r.p.length ? r.p.map(x => {
+          const lineInfo = ld[x] ? ` (${ld[x].replace("Line ", "L")})` : "";
+          const cls = (ld[x] === "Line 1" || ld[x] === "Line 2")
+            ? "bg-amber-500/20 text-amber-400"
+            : "bg-sky-500/20 text-sky-400";
+          return `<span class="inline-block mr-1 mb-0.5 px-2 py-0.5 rounded ${cls} font-bold text-[10px]">${esc(x + lineInfo)}</span>`;
+        }).join("") : "-";
+        const lineColHtml = Object.keys(ld).length
+          ? Object.entries(ld).map(([k, v]) => {
+              const lc = v === "Line 1 & 2" ? "bg-emerald-500/20 text-emerald-400" : "bg-amber-500/20 text-amber-400";
+              return `<span class="inline-block mr-1 mb-0.5 px-2 py-0.5 rounded ${lc} font-bold text-[10px]">${esc(k)}: ${esc(v)}</span>`;
+            }).join("")
+          : '<span class="text-slate-400">-</span>';
         return `<tr>
           <td class="px-3 py-2 text-slate-400">${i + 1}</td>
           <td class="px-3 py-2 font-semibold whitespace-nowrap">${esc(r.u)}</td>
@@ -1940,6 +2050,7 @@
           <td class="px-3 py-2 font-mono font-semibold whitespace-nowrap">${esc(r.t)}</td>
           <td class="px-3 py-2 whitespace-nowrap">${badge}</td>
           <td class="px-3 py-2">${tags}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${lineColHtml}</td>
           <td class="px-3 py-2 text-slate-400">${esc(r.d || "-")}</td>
         </tr>`;
       }).join("");
@@ -2084,7 +2195,11 @@
           ? '<span class="px-2 py-0.5 rounded-full font-bold bg-rose-500/20 text-rose-400">RAWAN • BELUM PASANG</span>'
           : (r.r ? '<span class="px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-400">RAWAN • TERPASANG</span>'
             : '<span class="px-2 py-0.5 rounded-full font-bold bg-slate-500/20 text-slate-400">NON RAWAN</span>');
-        const pTags = r.p.length ? r.p.map(x => `<span class="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">${esc(x)}</span>`).join("") : "-";
+        const pTags = r.p.length ? r.p.map(x => {
+          const ld = (r.ld || {})[x];
+          const suffix = ld ? ` (${ld.replace("Line ", "L")})` : "";
+          return `<span class="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">${esc(x + suffix)}</span>`;
+        }).join("") : "-";
         const rTags = r.rtl.length ? r.rtl.map(x => `<span class="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold text-[10px]">${esc(x)}</span>`).join("") : "-";
         return `<tr>
           <td class="px-3 py-2 text-slate-400">${i + 1}</td>
@@ -2532,7 +2647,11 @@
 
       document.getElementById("eval-table-badge").textContent = `${tblRows.length} tower`;
       document.getElementById("eval-tbody").innerHTML = tblRows.slice(0, 400).map(r => {
-        const pTags = r.p.length ? r.p.map(x => `<span class="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">${esc(x)}</span>`).join("") : "-";
+        const pTags = r.p.length ? r.p.map(x => {
+          const ld = (r.ld || {})[x];
+          const suffix = ld ? ` (${ld.replace("Line ", "L")})` : "";
+          return `<span class="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">${esc(x + suffix)}</span>`;
+        }).join("") : "-";
         const rTags = r.rtl.length ? r.rtl.map(x => `<span class="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold text-[10px]">${esc(x)}</span>`).join("") : "-";
         return `<tr>
           <td class="py-2 px-3 font-mono font-bold">#${String(r.twrNo).padStart(4, "0")}</td>
@@ -2565,8 +2684,8 @@
         lines = FILTERED_GGN.map(r => [r.id, r.tgl, r.ultg, r.pht, r.tower, r.line, r.status, r.jenis_hewan, r.detail]);
       } else if (ACTIVE_VIEW === "prot") {
         fname = "proteksi_anti_binatang.csv";
-        headers = ["ULTG", "Penghantar", "Tower", "Status", "Proteksi Terpasang", "Tanggal"];
-        lines = FILTERED_PROT.map(r => [r.u, r.s, r.t, r.p.length ? "TERPASANG" : "BELUM", r.p.join(" - "), r.d]);
+        headers = ["ULTG", "Penghantar", "Tower", "Status", "Proteksi Terpasang", "Detail Line (L1/L2)", "Tanggal"];
+        lines = FILTERED_PROT.map(r => [r.u, r.s, r.t, r.p.length ? "TERPASANG" : "BELUM", r.p.join(" - "), formatLineDetailText(r), r.d]);
       } else if (ACTIVE_VIEW === "rtl") {
         fname = "kerawanan_dan_rtl_binatang.csv";
         headers = ["ULTG", "Penghantar", "Tower", "Kerawanan Hewan", "Proteksi Terpasang", "Rencana Tindak Lanjut (RTL)"];
@@ -2626,11 +2745,11 @@
       renderTab1();
     };
 
-    ["prot-ultg", "prot-pht", "prot-jenis", "prot-status", "prot-pht-limit"].forEach(id =>
+    ["prot-ultg", "prot-pht", "prot-jenis", "prot-status", "prot-line", "prot-pht-limit"].forEach(id =>
       document.getElementById(id).addEventListener("change", renderTab2));
     document.getElementById("prot-search").addEventListener("input", renderTab2);
     document.getElementById("btn-prot-reset").onclick = () => {
-      ["prot-ultg", "prot-pht", "prot-jenis", "prot-status"].forEach(id => {
+      ["prot-ultg", "prot-pht", "prot-jenis", "prot-status", "prot-line"].forEach(id => {
         document.getElementById(id).value = "ALL";
         if (SS_INSTANCES[id]) SS_INSTANCES[id].refresh();
       });
